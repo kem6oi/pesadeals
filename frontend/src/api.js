@@ -190,3 +190,36 @@ export const trackAndOpenDeal = async (deal) => {
     return deal.affiliate_url;
   }
 };
+
+// Fire-and-forget tracking for outbound links such as the WhatsApp channel.
+// Never blocks navigation if the request fails.
+export const trackLinkClick = ({ channel = 'whatsapp', placement = 'unknown', targetUrl = '' } = {}) => {
+  if (typeof window === 'undefined') return;
+  try {
+    const visitorId = getVisitorId();
+    const { utm_source, utm_medium, utm_campaign, utm_content, utm_term } = getTrackingParams();
+
+    fetch(`${API_BASE}/api/links/click`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Visitor-Id': visitorId
+      },
+      body: JSON.stringify({
+        channel,
+        placement,
+        target_url: targetUrl,
+        visitor_id: visitorId,
+        referrer: document.referrer || '',
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        utm_content,
+        utm_term
+      }),
+      keepalive: true
+    }).catch(() => {});
+  } catch (err) {
+    // Tracking must never stop the link from opening.
+  }
+};

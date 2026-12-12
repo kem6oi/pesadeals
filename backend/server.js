@@ -324,6 +324,65 @@ app.post('/api/deals/:id/click', (req, res) => {
   }
 });
 
+// Outbound link tracking (e.g. the WhatsApp channel CTA)
+app.post('/api/links/click', (req, res) => {
+  const body = req.body || {};
+  const channel = String(body.channel || '').trim().toLowerCase();
+  const placement = String(body.placement || 'unknown').trim().toLowerCase().slice(0, 40);
+  const targetUrl = String(body.target_url || '').trim();
+
+  if (!['whatsapp'].includes(channel)) {
+    return res.status(400).json({ error: 'Unsupported channel' });
+  }
+
+  if (targetUrl && !/^https?:\/\//i.test(targetUrl)) {
+    return res.status(400).json({ error: 'Invalid target URL' });
+  }
+
+  const userAgent = req.headers['user-agent'] || '';
+  const ipAddress = getClientIp(req);
+  const { deviceType, browser, os } = parseClientDevice(userAgent);
+
+  const visitorId = body.visitor_id || req.headers['x-visitor-id'] || 'anonymous';
+  const referrer = body.referrer || req.headers['referer'] || '';
+  const utmSource = body.utm_source || req.query.utm_source || '';
+  const utmMedium = body.utm_medium || req.query.utm_medium || '';
+  const utmCampaign = body.utm_campaign || req.query.utm_campaign || '';
+  const utmContent = body.utm_content || req.query.utm_content || '';
+  const utmTerm = body.utm_term || req.query.utm_term || '';
+
+  try {
+    db.prepare(`
+      INSERT INTO link_clicks (
+        channel, placement, target_url, visitor_id, ip_address,
+        user_agent, device_type, browser, os, referrer,
+        utm_source, utm_medium, utm_campaign, utm_content, utm_term
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      channel,
+      placement,
+      targetUrl,
+      visitorId,
+      ipAddress,
+      userAgent,
+      deviceType,
+      browser,
+      os,
+      referrer,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      utmContent,
+      utmTerm
+    );
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Link click logging error:', err);
+    res.status(500).json({ error: 'Failed to record link click' });
+  }
+});
+
 // Direct Redirect Tracking Endpoint (e.g., https://pesadeals.duckdns.org/r/taskarena?utm_source=meta)
 app.get('/r/:slug', (req, res) => {
   const { slug } = req.params;
@@ -676,6 +735,29 @@ app.get('/api/admin/analytics', requireAdmin, (req, res) => {
       LIMIT 50
     `).all();
 
+    // WhatsApp channel clicks (tracked separately from deal redirects)
+    const whatsappTotal = db
+      .prepare("SELECT COUNT(*) as count FROM link_clicks WHERE channel = 'whatsapp'")
+      .get().count;
+    const whatsappUnique = db
+      .prepare("SELECT COUNT(DISTINCT visitor_id) as count FROM link_clicks WHERE channel = 'whatsapp'")
+      .get().count;
+    const whatsappToday = db
+      .prepare(
+        "SELECT COUNT(*) as count FROM link_clicks WHERE channel = 'whatsapp' AND date(created_at) = date('now')"
+      )
+      .get().count;
+    const whatsappLastClick = db
+      .prepare("SELECT created_at FROM link_clicks WHERE channel = 'whatsapp' ORDER BY created_at DESC LIMIT 1")
+      .get();
+    const whatsappPlacements = db.prepare(`
+      SELECT placement, COUNT(*) as clicks, COUNT(DISTINCT visitor_id) as unique_visitors
+      FROM link_clicks
+      WHERE channel = 'whatsapp'
+      GROUP BY placement
+      ORDER BY clicks DESC
+    `).all();
+
     res.json({
       summary: {
         totalClicks,
@@ -685,7 +767,14 @@ app.get('/api/admin/analytics', requireAdmin, (req, res) => {
       topDeals,
       trafficSources,
       devices,
-      recentClicks
+      recentClicks,
+      whatsapp: {
+        totalClicks: whatsappTotal,
+        uniqueVisitors: whatsappUnique,
+        todayClicks: whatsappToday,
+        lastClickAt: whatsappLastClick ? whatsappLastClick.created_at : null,
+        placements: whatsappPlacements
+      }
     });
   } catch (err) {
     console.error('Analytics error:', err);

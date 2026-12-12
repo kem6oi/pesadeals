@@ -27,6 +27,14 @@ const inputClass =
   'w-full rounded-md border border-[#10201A]/10 bg-white px-3.5 py-2.5 text-[15px] text-[#10201A] placeholder-[#8A958F] transition-colors duration-200 focus:border-[#0B4A32] focus:outline-none';
 const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#26352E]';
 
+const WHATSAPP_PLACEMENT_LABELS = {
+  navbar: 'Navbar',
+  hero: 'Landing hero',
+  'closing-band': 'Closing band',
+  footer: 'Footer',
+  legal: 'Legal pages'
+};
+
 export default function AdminPage() {
   const [token, setToken] = useState(
     localStorage.getItem('pesadeals_admin_token') || localStorage.getItem('pesadeals_admin_key') || ''
@@ -576,6 +584,69 @@ export default function AdminPage() {
               </table>
             </div>
           </section>
+
+          {/* WhatsApp channel clicks */}
+          {analytics.whatsapp && (
+            <section>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="text-[15px] font-semibold text-[#10201A]">WhatsApp channel</h2>
+                  <p className="mt-0.5 text-[13px] text-[#5C6B63]">
+                    Clicks on the channel link, by placement.
+                  </p>
+                </div>
+                {analytics.whatsapp.lastClickAt && (
+                  <p className="text-[13px] tabular-nums text-[#8A958F]">
+                    Last click {analytics.whatsapp.lastClickAt}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-4 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-[#10201A]/10 bg-[#10201A]/10">
+                {[
+                  { label: 'Total clicks', value: analytics.whatsapp.totalClicks },
+                  { label: 'Today', value: analytics.whatsapp.todayClicks },
+                  { label: 'Unique visitors', value: analytics.whatsapp.uniqueVisitors }
+                ].map((stat) => (
+                  <div key={stat.label} className="bg-[#F4F5F1] p-4">
+                    <p className="text-[13px] text-[#5C6B63]">{stat.label}</p>
+                    <p className="mt-1 text-2xl font-semibold tabular-nums text-[#10201A]">
+                      {stat.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 max-w-md space-y-3">
+                {analytics.whatsapp.placements.length === 0 ? (
+                  <p className="text-[13px] text-[#8A958F]">No WhatsApp clicks tracked yet.</p>
+                ) : (
+                  analytics.whatsapp.placements.map((p) => {
+                    const total = analytics.whatsapp.totalClicks || 1;
+                    const pct = Math.round((p.clicks / total) * 100);
+                    return (
+                      <div key={p.placement}>
+                        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                          <span className="font-semibold text-[#26352E]">
+                            {WHATSAPP_PLACEMENT_LABELS[p.placement] || p.placement}
+                          </span>
+                          <span className="tabular-nums text-[#5C6B63]">
+                            <span className="font-semibold text-[#10201A]">{p.clicks}</span> ({pct}%)
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#10201A]/10">
+                          <div
+                            className="h-full rounded-full bg-[#0B4A32]"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </section>
+          )}
 
           {/* Traffic and devices */}
           <section className="grid gap-8 md:grid-cols-2">

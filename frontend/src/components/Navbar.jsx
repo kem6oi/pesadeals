@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lock, ArrowUpRight } from 'lucide-react';
 import Logo from './Logo';
 import WhatsAppIcon from './WhatsAppIcon';
-import { fetchSiteSettings } from '../api';
+import { fetchSiteSettings, trackLinkClick } from '../api';
 
 export default function Navbar({ isMetaMode }) {
   const [whatsappUrl, setWhatsappUrl] = useState('');
@@ -51,6 +51,7 @@ export default function Navbar({ isMetaMode }) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackLinkClick({ placement: 'navbar', targetUrl: whatsappUrl })}
               className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-3.5 py-2 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826]"
             >
               <WhatsAppIcon className="h-3.5 w-3.5" />

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Info } from 'lucide-react';
 import WhatsAppIcon from '../components/WhatsAppIcon';
-import { fetchSiteSettings } from '../api';
+import { fetchSiteSettings, trackLinkClick } from '../api';
 
 export default function LegalPage() {
   const { type } = useParams();
@@ -104,6 +104,7 @@ export default function LegalPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackLinkClick({ placement: 'legal', targetUrl: whatsappUrl })}
                   className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-4 py-2.5 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826]"
                 >
                   <WhatsAppIcon className="h-4 w-4" />

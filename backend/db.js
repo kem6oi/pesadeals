@@ -64,6 +64,30 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_clicks_utm_source ON clicks(utm_source);
   CREATE INDEX IF NOT EXISTS idx_deals_category ON deals(category);
   CREATE INDEX IF NOT EXISTS idx_deals_status ON deals(status);
+
+  -- Outbound link clicks that are not tied to a deal (e.g. the WhatsApp channel).
+  CREATE TABLE IF NOT EXISTS link_clicks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    channel TEXT NOT NULL,
+    placement TEXT NOT NULL DEFAULT 'unknown',
+    target_url TEXT,
+    visitor_id TEXT,
+    ip_address TEXT,
+    user_agent TEXT,
+    device_type TEXT,
+    browser TEXT,
+    os TEXT,
+    referrer TEXT,
+    utm_source TEXT,
+    utm_medium TEXT,
+    utm_campaign TEXT,
+    utm_content TEXT,
+    utm_term TEXT,
+    created_at TEXT DEFAULT (datetime('now'))
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_link_clicks_channel ON link_clicks(channel);
+  CREATE INDEX IF NOT EXISTS idx_link_clicks_created_at ON link_clicks(created_at);
 `);
 
 module.exports = db;

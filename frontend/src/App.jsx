@@ -9,7 +9,7 @@ import DealDetailPage from './pages/DealDetailPage';
 import AdminPage from './pages/AdminPage';
 import LoginPage from './pages/LoginPage';
 import LegalPage from './pages/LegalPage';
-import { isMetaTraffic, fetchSiteSettings } from './api';
+import { isMetaTraffic, fetchSiteSettings, trackLinkClick } from './api';
 
 export default function App() {
   return (
@@ -74,6 +74,7 @@ function Shell() {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackLinkClick({ placement: 'footer', targetUrl: whatsappUrl })}
                     className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-[#0B4A32]"
                   >
                     <WhatsAppIcon className="h-3.5 w-3.5" />

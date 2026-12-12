@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import WhatsAppIcon from '../components/WhatsAppIcon';
-import { SITE_SETTING_FALLBACKS, fetchSiteSettings } from '../api';
+import { SITE_SETTING_FALLBACKS, fetchSiteSettings, trackLinkClick } from '../api';
 
 const EARNING_PATHS = [
   {
@@ -66,6 +66,7 @@ export default function LandingPage() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackLinkClick({ placement: 'hero', targetUrl: whatsappUrl })}
                   className="mt-7 inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-5 py-3 text-sm font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F5F1]"
                 >
                   <WhatsAppIcon className="h-4 w-4" />
@@ -153,6 +154,7 @@ export default function LandingPage() {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackLinkClick({ placement: 'closing-band', targetUrl: whatsappUrl })}
                 className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#F4F5F1] px-5 py-3 text-sm font-semibold text-[#0B4A32] transition-colors duration-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F5F1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B4A32]"
               >
                 <WhatsAppIcon className="h-4 w-4" />

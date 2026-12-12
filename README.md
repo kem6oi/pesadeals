@@ -46,6 +46,7 @@ The home page (`/`) is a focused landing page that explains how **PesaDeals equi
 - **API**:
   - `GET /api/settings` — public landing settings.
   - `PUT /api/admin/settings` — admin-only update (`whatsapp_channel_url`, `landing_heading`, `landing_description`).
+  - `POST /api/links/click` — records WhatsApp channel clicks with the placement that sent them.
 - Leave a field empty in the admin center to fall back to the `.env` value.
 
 ---
@@ -82,6 +83,12 @@ Whenever a visitor clicks any deal on the mobile site or uses a direct redirect 
 - **UTM Source, Campaign, Medium, Content, Term**
 - **Referrer** (Facebook, Instagram, WhatsApp, TikTok, Direct)
 
+Outbound clicks on the WhatsApp channel are stored separately in `link_clicks` so they do not
+distort deal conversion numbers. Each click records the CTA placement (navbar, landing hero,
+closing band, footer or legal pages), visitor ID, device, referrer and UTM attribution. The
+browser sends this with a keep-alive request on click, so the channel still opens even if
+tracking fails.
+
 ### Real-Time Admin Analytics
 The administrator can access the dashboard directly:
 1. Visit the platform and navigate to `/admin` or `/login`.
@@ -92,6 +99,7 @@ The administrator can access the dashboard directly:
    - **Total Clicks, Unique Visitors, Today's Clicks**
    - **Deal Conversion Leaderboard**
    - **Traffic Attribution** (Meta Ads vs Organic vs WhatsApp)
+   - **WhatsApp Channel Clicks** (totals plus navbar, hero, closing band, footer and legal placements)
    - **Device Breakdown**
    - **Live Real-Time Click Log**
 
