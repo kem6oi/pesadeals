@@ -1,15 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import HomePage from './pages/HomePage';
+import LandingPage from './pages/LandingPage';
+import DealsPage from './pages/DealsPage';
 import DealDetailPage from './pages/DealDetailPage';
 import AdminPage from './pages/AdminPage';
 import LoginPage from './pages/LoginPage';
 import LegalPage from './pages/LegalPage';
-import { isMetaTraffic } from './api';
+import WhatsAppIcon from './components/WhatsAppIcon';
+import { isMetaTraffic, fetchSiteSettings } from './api';
 
 export default function App() {
   const metaSafeActive = isMetaTraffic();
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings().then((settings) => {
+      if (active) setWhatsappUrl(settings.whatsapp_channel_url || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <BrowserRouter>
@@ -18,7 +31,8 @@ export default function App() {
 
         <div className="flex-1">
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/deals" element={<DealsPage />} />
             <Route path="/deal/:slug" element={<DealDetailPage />} />
             <Route path="/admin" element={<AdminPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -35,6 +49,20 @@ export default function App() {
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-600 pt-2 border-t border-slate-100">
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#128C4A] hover:text-[#008744] transition-colors"
+                >
+                  <WhatsAppIcon className="w-3.5 h-3.5" />
+                  WhatsApp Channel
+                </a>
+              )}
+              <Link to="/deals" className="hover:text-[#008744] transition-colors">
+                Earning Tips
+              </Link>
               <Link to="/legal/disclaimer" className="hover:text-[#008744] transition-colors">
                 Non-Affiliation & Disclaimer
               </Link>

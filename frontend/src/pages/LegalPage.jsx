@@ -1,9 +1,22 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ShieldAlert, Info } from 'lucide-react';
+import WhatsAppIcon from '../components/WhatsAppIcon';
+import { fetchSiteSettings } from '../api';
 
 export default function LegalPage() {
   const { type } = useParams();
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings().then((settings) => {
+      if (active) setWhatsappUrl(settings.whatsapp_channel_url || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
@@ -72,6 +85,17 @@ export default function LegalPage() {
           <div className="space-y-3">
             <p>Have a question or want to report an outdated tip?</p>
             <p className="font-bold text-slate-900 text-sm">Email: support@pesadeals.duckdns.org</p>
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-extrabold text-[#06381f] hover:bg-[#1ebe5b] transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
+                Follow our WhatsApp channel
+              </a>
+            )}
             <p className="text-slate-500">Nairobi, Kenya</p>
           </div>
         )}

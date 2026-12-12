@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Info, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Search, Info, ArrowLeft } from 'lucide-react';
 import DealCard from '../components/DealCard';
 import { fetchDeals, trackAndOpenDeal } from '../api';
 
@@ -14,7 +15,7 @@ const ALL_CATEGORIES = [
   { id: 'surveys', label: 'Paid Surveys' },
 ];
 
-export default function HomePage() {
+export default function DealsPage() {
   const [deals, setDeals] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -50,8 +51,30 @@ export default function HomePage() {
         </p>
       </div>
 
+      {/* Page intro */}
+      <section className="px-4 pt-4 max-w-2xl mx-auto w-full">
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Home</span>
+          </Link>
+          <span className="text-[11px] text-[#008744] font-bold">
+            Free Informational Guides
+          </span>
+        </div>
+        <h1 className="mt-3 text-lg font-extrabold tracking-tight text-slate-900">
+          Earning tips & ideas
+        </h1>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Browse practical online side hustles, then join our WhatsApp channel for new tips.
+        </p>
+      </section>
+
       {/* Search & Category Filter Section */}
-      <section className="px-4 pt-4 pb-2 max-w-2xl mx-auto w-full">
+      <section className="px-4 pt-3 pb-2 max-w-2xl mx-auto w-full">
         {/* Search Input */}
         <div className="relative mb-3">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />

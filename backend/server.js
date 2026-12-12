@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const { UAParser } = require('ua-parser-js');
@@ -11,6 +12,15 @@ const PORT = process.env.PORT || 5060;
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'pesadeals_admin_2026!';
 const ADMIN_SECRET = process.env.ADMIN_SECRET || ADMIN_PASSWORD;
+
+// Public site settings that can be overridden from the admin center.
+// Values fall back to environment variables (see .env) when not set in the DB.
+const PUBLIC_SETTING_KEYS = ['whatsapp_channel_url', 'landing_heading', 'landing_description'];
+const SETTING_MAX_LENGTH = {
+  whatsapp_channel_url: 500,
+  landing_heading: 160,
+  landing_description: 800
+};
 
 // In-memory admin session tokens
 const validTokens = new Set();
@@ -51,6 +61,35 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Admin-Key', 'X-Visitor-Id', 'Accept']
 }));
 app.use(express.json());
+
+// Helper: Merge environment defaults with admin-saved values from the DB
+function getPublicSettings() {
+  const defaults = {
+    whatsapp_channel_url: process.env.WHATSAPP_CHANNEL_URL || '',
+    landing_heading:
+      process.env.LANDING_HEADING || 'We equip you with real ways to earn online',
+    landing_description:
+      process.env.LANDING_DESCRIPTION ||
+      'PesaDeals Kenya is a free community that equips you with practical, honest ways to earn online — from AI microtasks and freelancing to reselling and paid surveys. Follow our WhatsApp channel for step-by-step guides, verified opportunities and scam alerts.'
+  };
+
+  const settings = { ...defaults };
+
+  try {
+    const rows = db.prepare('SELECT key, value FROM settings').all();
+    for (const row of rows) {
+      if (!PUBLIC_SETTING_KEYS.includes(row.key)) continue;
+      // Empty saved values intentionally fall back to the .env/default value
+      if (row.value !== undefined && row.value !== null && String(row.value).trim() !== '') {
+        settings[row.key] = row.value;
+      }
+    }
+  } catch (err) {
+    console.error('Error reading site settings:', err);
+  }
+
+  return settings;
+}
 
 // Helper: Extract client IP
 function getClientIp(req) {
@@ -129,6 +168,16 @@ app.get('/api/health', (req, res) => {
     service: 'PesaDeals Backend',
     timestamp: new Date().toISOString()
   });
+});
+
+// Public site settings (WhatsApp channel + landing page copy)
+app.get('/api/settings', (req, res) => {
+  try {
+    res.json({ settings: getPublicSettings() });
+  } catch (err) {
+    console.error('Error loading settings:', err);
+    res.status(500).json({ error: 'Failed to load site settings' });
+  }
 });
 
 // Get deals listing
@@ -521,6 +570,57 @@ app.delete('/api/admin/deals/:id', requireAdmin, (req, res) => {
   } catch (err) {
     console.error('Error deleting deal:', err);
     res.status(500).json({ error: 'Failed to delete deal' });
+  }
+});
+
+// Update public site settings (landing page & WhatsApp channel)
+app.put('/api/admin/settings', requireAdmin, (req, res) => {
+  const payload = req.body || {};
+  const entries = [];
+
+  for (const key of PUBLIC_SETTING_KEYS) {
+    if (payload[key] === undefined) continue;
+
+    let value = String(payload[key] ?? '').trim();
+    const maxLength = SETTING_MAX_LENGTH[key];
+
+    if (value.length > maxLength) {
+      return res.status(400).json({
+        error: `${key.replace(/_/g, ' ')} must be ${maxLength} characters or fewer`
+      });
+    }
+
+    if (key === 'whatsapp_channel_url' && value !== '' && !/^https?:\/\/\S+$/i.test(value)) {
+      return res.status(400).json({
+        error: 'WhatsApp channel URL must start with http:// or https://'
+      });
+    }
+
+    entries.push([key, value]);
+  }
+
+  if (entries.length === 0) {
+    return res.status(400).json({ error: 'No valid setting fields provided' });
+  }
+
+  try {
+    const upsert = db.prepare(`
+      INSERT INTO settings (key, value, updated_at)
+      VALUES (?, ?, datetime('now'))
+      ON CONFLICT(key) DO UPDATE SET
+        value = excluded.value,
+        updated_at = datetime('now')
+    `);
+
+    const save = db.transaction((rows) => {
+      for (const [key, value] of rows) upsert.run(key, value);
+    });
+
+    save(entries);
+    res.json({ success: true, settings: getPublicSettings() });
+  } catch (err) {
+    console.error('Error saving site settings:', err);
+    res.status(500).json({ error: 'Failed to save site settings' });
   }
 });
 

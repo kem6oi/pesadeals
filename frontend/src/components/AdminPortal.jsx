@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Edit3, BarChart3, ListOrdered, Smartphone, Globe, ExternalLink, RefreshCw } from 'lucide-react';
-import { API_BASE } from '../api';
+import { X, Plus, Trash2, Edit3, BarChart3, ListOrdered, ExternalLink, RefreshCw, Settings2, Save } from 'lucide-react';
+import { API_BASE, saveSiteSettings } from '../api';
 
 export default function AdminPortal({ onClose, authToken, onLogout }) {
   const [secret, setSecret] = useState(
@@ -12,6 +12,12 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
   const [analytics, setAnalytics] = useState(null);
   const [deals, setDeals] = useState([]);
   const [editingDeal, setEditingDeal] = useState(null);
+  const [settingsForm, setSettingsForm] = useState({
+    whatsapp_channel_url: '',
+    landing_heading: '',
+    landing_description: ''
+  });
+  const [settingsStatus, setSettingsStatus] = useState('');
 
   // Form state
   const [formData, setFormData] = useState({
@@ -66,14 +72,24 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
       'X-Admin-Key': activeKey
     };
     try {
-      const [resAnalytics, resDeals] = await Promise.all([
+      const [resAnalytics, resDeals, resSettings] = await Promise.all([
         fetch(`${API_BASE}/api/admin/analytics`, { headers: authHeader }),
-        fetch(`${API_BASE}/api/admin/deals`, { headers: authHeader })
+        fetch(`${API_BASE}/api/admin/deals`, { headers: authHeader }),
+        fetch(`${API_BASE}/api/settings`)
       ]);
       if (resAnalytics.ok) setAnalytics(await resAnalytics.json());
       if (resDeals.ok) {
         const d = await resDeals.json();
         setDeals(d.deals || []);
+      }
+      if (resSettings.ok) {
+        const s = await resSettings.json();
+        const site = s.settings || {};
+        setSettingsForm({
+          whatsapp_channel_url: site.whatsapp_channel_url || '',
+          landing_heading: site.landing_heading || '',
+          landing_description: site.landing_description || ''
+        });
       }
     } catch (err) {
       console.error(err);
@@ -145,6 +161,23 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
       loadData(activeKey);
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setSettingsStatus('');
+
+    try {
+      const activeKey = authToken || secret;
+      const saved = await saveSiteSettings(activeKey, settingsForm);
+      setSettingsForm((prev) => ({ ...prev, ...(saved || {}) }));
+      setSettingsStatus('Landing page settings saved successfully.');
+    } catch (err) {
+      alert(err.message || 'Failed to save landing page settings');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -230,7 +263,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
         ) : (
           <div className="flex-1 overflow-y-auto">
             {/* Tabs */}
-            <div className="flex items-center gap-4 px-5 pt-3 border-b border-slate-200 bg-slate-50">
+            <div className="flex items-center gap-4 px-5 pt-3 border-b border-slate-200 bg-slate-50 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => { setTab('analytics'); loadData(secret); }}
                 className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 transition-all ${
@@ -265,6 +298,18 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
               >
                 <Plus className="w-4 h-4" />
                 <span>{editingDeal ? 'Edit Deal' : 'Add New Deal'}</span>
+              </button>
+
+              <button
+                onClick={() => { setSettingsStatus(''); setTab('settings'); }}
+                className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 whitespace-nowrap transition-all ${
+                  tab === 'settings'
+                    ? 'border-[#008744] text-[#008744]'
+                    : 'border-transparent text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <Settings2 className="w-4 h-4" />
+                <span>Landing Page</span>
               </button>
 
               <button
@@ -609,6 +654,81 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     className="px-5 py-2 rounded-lg bg-[#008744] hover:bg-[#007038] text-white font-bold shadow-sm"
                   >
                     {loading ? 'Saving...' : editingDeal ? 'Update Deal' : 'Publish Deal'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* TAB: LANDING PAGE SETTINGS */}
+            {tab === 'settings' && (
+              <form onSubmit={handleSaveSettings} className="p-5 space-y-4 max-w-2xl mx-auto text-xs">
+                <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl">
+                  <span className="font-bold text-slate-900 block">Public landing page</span>
+                  <span className="text-[11px] text-slate-600 leading-relaxed">
+                    These values control the home page hero and the WhatsApp channel buttons.
+                    Leave a field empty to fall back to the defaults in <code>backend/.env</code>.
+                  </span>
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">WhatsApp Channel URL</label>
+                  <input
+                    type="url"
+                    placeholder="https://whatsapp.com/channel/..."
+                    value={settingsForm.whatsapp_channel_url}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, whatsapp_channel_url: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                  />
+                  <p className="mt-1 text-[10px] text-slate-500">
+                    Use the channel or group invite link (it must start with https://).
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Landing Headline</label>
+                  <input
+                    type="text"
+                    maxLength={160}
+                    placeholder="We equip you with real ways to earn online."
+                    value={settingsForm.landing_heading}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, landing_heading: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Landing Description</label>
+                  <textarea
+                    rows={5}
+                    maxLength={800}
+                    value={settingsForm.landing_description}
+                    onChange={(e) => setSettingsForm({ ...settingsForm, landing_description: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                  />
+                  <p className="mt-1 text-[10px] text-slate-500">
+                    Shown under the headline. Describe how PesaDeals helps people earn online.
+                  </p>
+                </div>
+
+                {settingsStatus && (
+                  <p className="text-[11px] font-bold text-[#008744]">{settingsStatus}</p>
+                )}
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => loadData(authToken || secret)}
+                    className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold"
+                  >
+                    Reset
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#008744] hover:bg-[#007038] text-white font-bold shadow-sm"
+                  >
+                    <Save className="w-4 h-4" />
+                    {loading ? 'Saving...' : 'Save Changes'}
                   </button>
                 </div>
               </form>

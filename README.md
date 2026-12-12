@@ -17,8 +17,9 @@ Victor/pesadeals/
 ├── frontend/                 # React 18 + Vite + Tailwind CSS (Deployable to Cloudflare Pages)
 │   ├── src/
 │   │   ├── components/       # Mobile-first cards, Deal modal, Admin control, Compliance modals
-│   │   ├── api.js            # Click beacon tracking & dynamic API client
-│   │   ├── App.jsx           # Clean deals feed & category filtering
+│   │   ├── pages/            # Landing page, deals feed, deal detail, admin, legal pages
+│   │   ├── api.js            # Click beacon tracking, site settings & dynamic API client
+│   │   ├── App.jsx           # Routes: / (landing), /deals (feed), /deal/:slug
 │   │   └── main.jsx
 │   ├── public/
 │   │   └── _redirects        # Cloudflare Pages SPA client-side routing
@@ -26,6 +27,26 @@ Victor/pesadeals/
 │   └── package.json
 └── README.md
 ```
+
+---
+
+## 🏠 Landing Page & WhatsApp Channel
+
+The home page (`/`) is a focused landing page that explains how **PesaDeals equips people with practical, honest ways to earn online** and sends visitors to our free WhatsApp channel. The full tips catalog now lives at `/deals`.
+
+- **WhatsApp CTA** appears in the hero, navbar, footer and contact page.
+- **No hardcoded link** — the channel URL and landing copy are configurable in two places:
+  1. **Admin center** → `/admin` → **Landing Page** tab (saved to SQLite, takes priority).
+  2. **`backend/.env`** (used as the default when the admin field is empty):
+     ```env
+     WHATSAPP_CHANNEL_URL=https://whatsapp.com/channel/0029VbDolqDKLaHnpvViHV2J
+     LANDING_HEADING=We equip you with real ways to earn online.
+     LANDING_DESCRIPTION=PesaDeals Kenya equips people with practical, honest ways to earn online...
+     ```
+- **API**:
+  - `GET /api/settings` — public landing settings.
+  - `PUT /api/admin/settings` — admin-only update (`whatsapp_channel_url`, `landing_heading`, `landing_description`).
+- Leave a field empty in the admin center to fall back to the `.env` value.
 
 ---
 

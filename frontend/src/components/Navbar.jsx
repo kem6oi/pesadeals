@@ -1,9 +1,23 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Lock } from 'lucide-react';
+import { ShieldCheck, Lock, ArrowRight } from 'lucide-react';
 import Logo from './Logo';
+import WhatsAppIcon from './WhatsAppIcon';
+import { fetchSiteSettings } from '../api';
 
 export default function Navbar({ isMetaMode }) {
+  const [whatsappUrl, setWhatsappUrl] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteSettings().then((settings) => {
+      if (active) setWhatsappUrl(settings.whatsapp_channel_url || '');
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.03)] px-4 py-2.5">
       <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
@@ -16,7 +30,7 @@ export default function Navbar({ isMetaMode }) {
                 KENYA
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 font-medium truncate">Independent Side Hustle Tips & Guides</p>
+            <p className="text-[11px] text-slate-500 font-medium truncate">Practical ways to earn online</p>
           </div>
         </Link>
 
@@ -26,6 +40,27 @@ export default function Navbar({ isMetaMode }) {
               <ShieldCheck className="w-3.5 h-3.5 text-[#008744]" />
               <span>Verified Guides</span>
             </div>
+          )}
+
+          <Link
+            to="/deals"
+            className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-[#008744] px-2.5 py-2 rounded-xl transition-colors"
+          >
+            <span>Earning Tips</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+
+          {whatsappUrl && (
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 text-xs font-bold text-[#06381f] bg-[#25D366] hover:bg-[#1ebe5b] px-3 py-2 rounded-xl shadow-sm active:scale-95 transition-all"
+              title="Join our free WhatsApp channel"
+            >
+              <WhatsAppIcon className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">WhatsApp</span>
+            </a>
           )}
 
           <Link

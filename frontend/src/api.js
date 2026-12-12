@@ -8,6 +8,60 @@ const getBackendUrl = () => {
 
 export const API_BASE = getBackendUrl();
 
+// Fallback copy used until the backend settings load (and if it is unreachable).
+// The WhatsApp URL itself is never hardcoded here — set it in backend/.env or the admin center.
+export const SITE_SETTING_FALLBACKS = {
+  whatsapp_channel_url: import.meta.env.VITE_WHATSAPP_CHANNEL_URL || '',
+  landing_heading: 'We equip you with real ways to earn online.',
+  landing_description:
+    'PesaDeals Kenya equips people with practical, honest ways to earn online. We share step-by-step guides for AI microtasks, freelancing, reselling and paid surveys — plus verified opportunities and scam alerts. Join our free WhatsApp channel to get new earning ideas first.'
+};
+
+let siteSettingsPromise = null;
+
+// Fetch public landing page settings (cached for the current page load)
+export const fetchSiteSettings = () => {
+  if (!siteSettingsPromise) {
+    siteSettingsPromise = (async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/settings`);
+        if (!res.ok) throw new Error('Failed to load site settings');
+        const data = await res.json();
+        return { ...SITE_SETTING_FALLBACKS, ...(data.settings || {}) };
+      } catch (err) {
+        console.error('Settings API error:', err);
+        return { ...SITE_SETTING_FALLBACKS };
+      }
+    })();
+  }
+  return siteSettingsPromise;
+};
+
+export const invalidateSiteSettings = () => {
+  siteSettingsPromise = null;
+};
+
+// Save landing page settings from the admin center
+export const saveSiteSettings = async (authKey, settings) => {
+  const res = await fetch(`${API_BASE}/api/admin/settings`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authKey}`,
+      'X-Admin-Key': authKey
+    },
+    body: JSON.stringify(settings)
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.error || 'Failed to save site settings');
+  }
+
+  invalidateSiteSettings();
+  return data.settings || settings;
+};
+
 // Retrieve or generate persistent visitor ID
 export const getVisitorId = () => {
   if (typeof window === 'undefined') return 'anon';
