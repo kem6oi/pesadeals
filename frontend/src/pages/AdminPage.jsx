@@ -13,18 +13,19 @@ import {
   LogOut,
   ArrowLeft,
   ShieldCheck,
-  ShieldAlert,
   Smartphone,
   Globe,
-  TrendingUp,
-  MousePointerClick,
-  Users,
-  Zap,
-  Search
+  Search,
+  Settings2,
+  Save
 } from 'lucide-react';
 import LoginPage from './LoginPage';
 import Logo from '../components/Logo';
-import { API_BASE } from '../api';
+import { API_BASE, saveSiteSettings } from '../api';
+
+const inputClass =
+  'w-full rounded-md border border-[#10201A]/10 bg-white px-3.5 py-2.5 text-[15px] text-[#10201A] placeholder-[#8A958F] transition-colors duration-200 focus:border-[#0B4A32] focus:outline-none';
+const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#26352E]';
 
 export default function AdminPage() {
   const [token, setToken] = useState(
@@ -35,13 +36,19 @@ export default function AdminPage() {
   const [checking, setChecking] = useState(true);
 
   // Dashboard state
-  const [tab, setTab] = useState('analytics'); // 'analytics' | 'deals' | 'form'
+  const [tab, setTab] = useState('analytics'); // 'analytics' | 'deals' | 'form' | 'settings'
   const [loading, setLoading] = useState(false);
   const [analytics, setAnalytics] = useState(null);
   const [deals, setDeals] = useState([]);
   const [editingDeal, setEditingDeal] = useState(null);
   const [copiedSlug, setCopiedSlug] = useState(null);
   const [dealSearch, setDealSearch] = useState('');
+  const [settingsForm, setSettingsForm] = useState({
+    whatsapp_channel_url: '',
+    landing_heading: '',
+    landing_description: ''
+  });
+  const [settingsStatus, setSettingsStatus] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
@@ -62,7 +69,7 @@ export default function AdminPage() {
   });
 
   const authHeaders = {
-    'Authorization': `Bearer ${token}`,
+    Authorization: `Bearer ${token}`,
     'X-Admin-Key': token,
     'Content-Type': 'application/json'
   };
@@ -79,7 +86,7 @@ export default function AdminPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${tokenToCheck}`,
+          Authorization: `Bearer ${tokenToCheck}`,
           'X-Admin-Key': tokenToCheck
         },
         body: JSON.stringify({ token: tokenToCheck })
@@ -110,22 +117,30 @@ export default function AdminPage() {
   const loadDashboardData = async (activeToken) => {
     setLoading(true);
     const headers = {
-      'Authorization': `Bearer ${activeToken || token}`,
+      Authorization: `Bearer ${activeToken || token}`,
       'X-Admin-Key': activeToken || token
     };
 
     try {
-      const [resAnalytics, resDeals] = await Promise.all([
+      const [resAnalytics, resDeals, resSettings] = await Promise.all([
         fetch(`${API_BASE}/api/admin/analytics`, { headers }),
-        fetch(`${API_BASE}/api/admin/deals`, { headers })
+        fetch(`${API_BASE}/api/admin/deals`, { headers }),
+        fetch(`${API_BASE}/api/settings`)
       ]);
 
-      if (resAnalytics.ok) {
-        setAnalytics(await resAnalytics.json());
-      }
+      if (resAnalytics.ok) setAnalytics(await resAnalytics.json());
       if (resDeals.ok) {
         const data = await resDeals.json();
         setDeals(data.deals || []);
+      }
+      if (resSettings.ok) {
+        const data = await resSettings.json();
+        const site = data.settings || {};
+        setSettingsForm({
+          whatsapp_channel_url: site.whatsapp_channel_url || '',
+          landing_heading: site.landing_heading || '',
+          landing_description: site.landing_description || ''
+        });
       }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
@@ -158,11 +173,10 @@ export default function AdminPage() {
 
   const handleToggleMetaSafe = async (deal) => {
     try {
-      const updated = !deal.is_meta_safe;
       await fetch(`${API_BASE}/api/admin/deals/${deal.id}`, {
         method: 'PUT',
         headers: authHeaders,
-        body: JSON.stringify({ is_meta_safe: updated })
+        body: JSON.stringify({ is_meta_safe: !deal.is_meta_safe })
       });
       loadDashboardData();
     } catch (err) {
@@ -172,11 +186,10 @@ export default function AdminPage() {
 
   const handleToggleStatus = async (deal) => {
     try {
-      const updated = deal.status === 'active' ? 'paused' : 'active';
       await fetch(`${API_BASE}/api/admin/deals/${deal.id}`, {
         method: 'PUT',
         headers: authHeaders,
-        body: JSON.stringify({ status: updated })
+        body: JSON.stringify({ status: deal.status === 'active' ? 'paused' : 'active' })
       });
       loadDashboardData();
     } catch (err) {
@@ -216,7 +229,7 @@ export default function AdminPage() {
       steps: (deal.steps || []).join('\n')
     });
     setTab('form');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   };
 
   const resetForm = () => {
@@ -279,10 +292,26 @@ export default function AdminPage() {
     }
   };
 
+  const handleSaveSettings = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setSettingsStatus('');
+
+    try {
+      const saved = await saveSiteSettings(token, settingsForm);
+      setSettingsForm((prev) => ({ ...prev, ...(saved || {}) }));
+      setSettingsStatus('Landing page settings saved.');
+    } catch (err) {
+      alert(err.message || 'Failed to save landing page settings.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   if (checking) {
     return (
-      <div className="max-w-md mx-auto px-4 py-20 text-center text-xs text-slate-500">
-        <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#0B4A32]" />
+      <div className="mx-auto max-w-md px-4 py-24 text-center text-[13px] text-[#5C6B63]">
+        <RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin text-[#0B4A32]" />
         <span>Loading admin console...</span>
       </div>
     );
@@ -292,221 +321,199 @@ export default function AdminPage() {
     return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
-  const filteredDeals = deals.filter((d) =>
-    d.title.toLowerCase().includes(dealSearch.toLowerCase()) ||
-    d.category.toLowerCase().includes(dealSearch.toLowerCase()) ||
-    (d.slug && d.slug.toLowerCase().includes(dealSearch.toLowerCase()))
+  const filteredDeals = deals.filter(
+    (d) =>
+      d.title.toLowerCase().includes(dealSearch.toLowerCase()) ||
+      d.category.toLowerCase().includes(dealSearch.toLowerCase()) ||
+      (d.slug && d.slug.toLowerCase().includes(dealSearch.toLowerCase()))
   );
 
   const metaSafeCount = deals.filter((d) => d.is_meta_safe && d.status === 'active').length;
   const gatedCount = deals.filter((d) => !d.is_meta_safe && d.status === 'active').length;
 
+  const tabs = [
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'deals', label: `Deals (${deals.length})`, icon: ListOrdered },
+    { id: 'form', label: editingDeal ? 'Edit deal' : 'Add deal', icon: Plus },
+    { id: 'settings', label: 'Landing page', icon: Settings2 }
+  ];
+
+  const stats = analytics
+    ? [
+        {
+          label: 'Total clicks',
+          value: analytics.summary.totalClicks,
+          detail: 'All-time redirects'
+        },
+        {
+          label: 'Unique visitors',
+          value: analytics.summary.uniqueVisitors,
+          detail: 'Across all links'
+        },
+        {
+          label: 'Clicks today',
+          value: analytics.summary.todayClicks,
+          detail: 'Last 24 hours'
+        },
+        {
+          label: 'Listings',
+          value: deals.length,
+          detail: `${metaSafeCount} Meta-safe, ${gatedCount} gated`
+        }
+      ]
+    : [];
+
+  const pageMeta = {
+    analytics: {
+      title: 'Overview',
+      subtitle: 'Click tracking, deal catalog and landing page settings.'
+    },
+    deals: {
+      title: 'Deals',
+      subtitle: 'Everything currently published on the public feed.'
+    },
+    form: {
+      title: editingDeal ? 'Edit deal' : 'New deal',
+      subtitle: 'Changes appear immediately on the public site and tracking links.'
+    },
+    settings: {
+      title: 'Landing page',
+      subtitle: 'Copy and link settings for the public home page.'
+    }
+  }[tab];
+
   return (
-    <div className="max-w-5xl mx-auto px-4 pt-4 pb-24 sm:py-6 text-slate-900">
-      {/* Compact Mobile-First Header */}
-      <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200">
-        <div className="flex items-center gap-2.5 min-w-0">
+    <div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8 sm:pb-10">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#10201A]/10 pb-5">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/"
-            className="p-2 rounded-xl bg-white border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-900 shadow-sm active:scale-95 transition-all shrink-0"
-            title="Back to Public Site"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-[#5C6B63] transition-colors duration-200 hover:bg-[#10201A]/5 hover:text-[#10201A]"
+            title="Back to site"
+            aria-label="Back to site"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
           </Link>
-
-          <Logo size={28} className="hidden sm:block" />
-
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-black tracking-tight text-slate-900 truncate">
-                Admin Console
-              </h1>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0B4A32] animate-pulse" />
-                Live
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 truncate">
-              Signed in as <span className="font-semibold text-slate-700">{username}</span>
-            </p>
+          <Logo size={24} />
+          <span className="hidden h-5 w-px bg-[#10201A]/15 sm:block" />
+          <div className="hidden sm:block">
+            <p className="text-[13px] font-semibold text-[#10201A]">Admin console</p>
+            <p className="text-[13px] text-[#5C6B63]">Signed in as {username}</p>
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => loadDashboardData()}
-            className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 p-2.5 sm:px-3 sm:py-2 rounded-xl shadow-sm active:scale-95 transition-all"
-            title="Refresh Data"
-            aria-label="Refresh Data"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#10201A]/10 bg-white px-3 py-2 text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#10201A]"
+            title="Refresh data"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#0B4A32]' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span className="hidden sm:inline">Refresh</span>
           </button>
 
           <button
             onClick={handleLogout}
-            className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-rose-600 hover:text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 p-2.5 sm:px-3 sm:py-2 rounded-xl shadow-sm active:scale-95 transition-all"
-            title="Sign Out"
-            aria-label="Sign Out"
+            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-[#10201A]/10 bg-white px-3 py-2 text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-rose-600"
+            title="Sign out"
           >
-            <LogOut className="w-4 h-4" />
-            <span className="hidden sm:inline">Sign Out</span>
+            <LogOut className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Sign out</span>
           </button>
         </div>
       </div>
 
-      {/* KPI Bento Tiles */}
-      {analytics && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-5">
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Clicks</span>
-              <span className="p-1.5 rounded-lg bg-emerald-50 text-[#0B4A32]">
-                <MousePointerClick className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="text-2xl font-black text-slate-900 tabular-nums">
-              {analytics.summary.totalClicks}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">All-time redirects</p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Visitors</span>
-              <span className="p-1.5 rounded-lg bg-emerald-50 text-[#0B4A32]">
-                <Users className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="text-2xl font-black text-[#0B4A32] tabular-nums">
-              {analytics.summary.uniqueVisitors}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Unique users</p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Today</span>
-              <span className="p-1.5 rounded-lg bg-amber-50 text-amber-600">
-                <TrendingUp className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="text-2xl font-black text-amber-600 tabular-nums">
-              {analytics.summary.todayClicks}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Last 24 hours</p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
-            <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Listings</span>
-              <span className="p-1.5 rounded-lg bg-slate-100 text-slate-700">
-                <Zap className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="text-2xl font-black text-slate-900 tabular-nums">
-              {deals.length}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">{metaSafeCount} Meta-safe • {gatedCount} gated</p>
-          </div>
-        </div>
-      )}
-
-      {/* Desktop Navigation Tabs (Hidden on small mobile where bottom nav handles switching) */}
-      <div className="hidden sm:flex items-center gap-2 border-b border-slate-200 mb-6 pb-3">
-        <button
-          onClick={() => setTab('analytics')}
-          className={`flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl transition-all ${
-            tab === 'analytics'
-              ? 'bg-[#0B4A32] text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          <span>Click Tracking & Traffic</span>
-        </button>
-
-        <button
-          onClick={() => setTab('deals')}
-          className={`flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl transition-all ${
-            tab === 'deals'
-              ? 'bg-[#0B4A32] text-white shadow-sm'
-              : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
-          }`}
-        >
-          <ListOrdered className="w-4 h-4" />
-          <span>Manage Deals ({deals.length})</span>
-        </button>
-
-        <button
-          onClick={() => { resetForm(); setTab('form'); }}
-          className={`flex items-center gap-2 text-xs font-bold px-4 py-2.5 rounded-xl transition-all ml-auto ${
-            tab === 'form'
-              ? 'bg-[#0B4A32] text-white shadow-sm'
-              : 'bg-emerald-50 text-[#0B4A32] border border-emerald-200 hover:bg-emerald-100'
-          }`}
-        >
-          <Plus className="w-4 h-4" />
-          <span>{editingDeal ? 'Editing Deal' : 'Add New Deal'}</span>
-        </button>
+      {/* Page title */}
+      <div className="mt-7">
+        <h1 className="font-display text-3xl leading-none tracking-[-0.02em] text-[#10201A] sm:text-4xl">
+          {pageMeta.title}
+        </h1>
+        <p className="mt-2 text-[13px] text-[#5C6B63]">{pageMeta.subtitle}</p>
       </div>
 
-      {/* =================================================================== */}
-      {/* TAB 1: REAL-TIME ANALYTICS & TRAFFIC */}
-      {/* =================================================================== */}
-      {tab === 'analytics' && analytics && (
-        <div className="space-y-4 sm:space-y-6">
-          {/* Deal Conversion Leaderboard */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <div className="mb-3 sm:mb-4">
-              <h2 className="text-sm font-extrabold text-slate-900">
-                Top Performing Deals
-              </h2>
-              <p className="text-xs text-slate-500">
-                Click volume and unique visitors per link
-              </p>
-            </div>
+      {/* Tabs */}
+      <div className="no-scrollbar mt-8 flex items-center gap-5 overflow-x-auto border-b border-[#10201A]/10 sm:gap-6">
+        {tabs.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => {
+              if (id === 'form') resetForm();
+              if (id === 'settings') setSettingsStatus('');
+              setTab(id);
+              window.scrollTo({ top: 0 });
+            }}
+            className={`-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 pb-3 pt-1 text-[13px] font-semibold transition-colors duration-200 ${
+              tab === id
+                ? 'border-[#0B4A32] text-[#10201A]'
+                : 'border-transparent text-[#5C6B63] hover:text-[#10201A]'
+            }`}
+          >
+            <Icon className="hidden h-4 w-4 sm:block" />
+            {label}
+          </button>
+        ))}
+      </div>
 
-            {/* Mobile Card List */}
-            <div className="sm:hidden space-y-2.5">
-              {analytics.topDeals.map((d, idx) => (
-                <div key={d.id} className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
+      {/* TAB: ANALYTICS */}
+      {tab === 'analytics' && analytics && (
+        <div className="space-y-10 pt-8">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#10201A]/10 bg-[#10201A]/10 sm:grid-cols-4">
+            {stats.map((stat) => (
+              <div key={stat.label} className="bg-[#F4F5F1] p-4">
+                <p className="text-[13px] text-[#5C6B63]">{stat.label}</p>
+                <p className="mt-1 text-2xl font-semibold tabular-nums text-[#10201A]">
+                  {stat.value}
+                </p>
+                <p className="mt-0.5 text-[13px] text-[#8A958F]">{stat.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <section>
+            <h2 className="text-[15px] font-semibold text-[#10201A]">Top performing deals</h2>
+            <p className="mt-0.5 text-[13px] text-[#5C6B63]">
+              Click volume and unique visitors per link.
+            </p>
+
+            {/* Mobile */}
+            <div className="mt-4 divide-y divide-[#10201A]/10 border-y border-[#10201A]/10 sm:hidden">
+              {analytics.topDeals.map((d, index) => (
+                <div key={d.id} className="py-3.5">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                        #{idx + 1} • {d.category}
-                      </span>
+                      <p className="text-[13px] capitalize text-[#5C6B63]">
+                        {index + 1}. {d.category}
+                      </p>
                       <Link
                         to={`/deal/${d.slug || d.id}`}
-                        className="text-xs font-bold text-slate-900 hover:text-[#0B4A32] line-clamp-1"
+                        className="mt-0.5 block truncate text-[15px] font-semibold text-[#10201A] hover:text-[#0B4A32]"
                       >
                         {d.title}
                       </Link>
                     </div>
-                    <div className="text-right shrink-0">
-                      <span className="text-sm font-black text-[#0B4A32] tabular-nums block leading-none">
+                    <div className="shrink-0 text-right">
+                      <p className="text-[15px] font-semibold tabular-nums text-[#0B4A32]">
                         {d.tracked_clicks}
-                      </span>
-                      <span className="text-[10px] text-slate-500 tabular-nums">
+                      </p>
+                      <p className="text-[13px] tabular-nums text-[#5C6B63]">
                         {d.unique_users} unique
-                      </span>
+                      </p>
                     </div>
                   </div>
-
                   <button
                     onClick={() => copyTrackingLink(d.slug || d.id)}
-                    className="w-full flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 active:scale-95 py-2 rounded-lg transition-all"
+                    className="mt-2 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#44534B] hover:text-[#0B4A32]"
                   >
                     {copiedSlug === (d.slug || d.id) ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#0B4A32]" />
-                        <span className="text-[#0B4A32]">Tracking Link Copied!</span>
+                        <Check className="h-3.5 w-3.5" />
+                        Copied
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy Meta Tracking Link</span>
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy ad link
                       </>
                     )}
                   </button>
@@ -514,48 +521,51 @@ export default function AdminPage() {
               ))}
             </div>
 
-            {/* Desktop Table */}
-            <div className="hidden sm:block overflow-x-auto">
-              <table className="w-full text-left text-xs">
+            {/* Desktop */}
+            <div className="mt-4 hidden overflow-x-auto sm:block">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                    <th className="pb-3 pl-1">Deal Title</th>
-                    <th className="pb-3">Category</th>
-                    <th className="pb-3 text-right">Total Clicks</th>
-                    <th className="pb-3 text-right">Unique Users</th>
-                    <th className="pb-3 text-right pr-1">Tracking Link</th>
+                  <tr className="border-b border-[#10201A]/10 text-[#5C6B63]">
+                    <th className="pb-2.5 pl-1 font-medium">Deal</th>
+                    <th className="pb-2.5 font-medium">Category</th>
+                    <th className="pb-2.5 text-right font-medium">Clicks</th>
+                    <th className="pb-2.5 text-right font-medium">Unique</th>
+                    <th className="pb-2.5 text-right font-medium">Link</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[#10201A]/10">
                   {analytics.topDeals.map((d) => (
-                    <tr key={d.id} className="hover:bg-slate-50 transition-colors">
+                    <tr key={d.id}>
                       <td className="py-3 pl-1">
-                        <Link to={`/deal/${d.slug || d.id}`} className="font-bold text-slate-900 hover:text-[#0B4A32]">
+                        <Link
+                          to={`/deal/${d.slug || d.id}`}
+                          className="font-semibold text-[#10201A] hover:text-[#0B4A32]"
+                        >
                           {d.title}
                         </Link>
                       </td>
-                      <td className="py-3 capitalize text-slate-500 font-medium">{d.category}</td>
-                      <td className="py-3 text-right font-black text-[#0B4A32] tabular-nums">
+                      <td className="py-3 capitalize text-[#5C6B63]">{d.category}</td>
+                      <td className="py-3 text-right font-semibold tabular-nums text-[#0B4A32]">
                         {d.tracked_clicks}
                       </td>
-                      <td className="py-3 text-right font-semibold text-slate-700 tabular-nums">
+                      <td className="py-3 text-right tabular-nums text-[#44534B]">
                         {d.unique_users}
                       </td>
-                      <td className="py-3 text-right pr-1">
+                      <td className="py-3 pr-1 text-right">
                         <button
                           onClick={() => copyTrackingLink(d.slug || d.id)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg transition-colors"
-                          title="Copy tracking URL for Meta Ads"
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#44534B] hover:text-[#0B4A32]"
+                          title="Copy tracking URL for Meta ads"
                         >
                           {copiedSlug === (d.slug || d.id) ? (
                             <>
-                              <Check className="w-3.5 h-3.5 text-[#0B4A32]" />
-                              <span className="text-[#0B4A32]">Copied!</span>
+                              <Check className="h-3.5 w-3.5" />
+                              Copied
                             </>
                           ) : (
                             <>
-                              <Copy className="w-3.5 h-3.5" />
-                              <span>Copy Link</span>
+                              <Copy className="h-3.5 w-3.5" />
+                              Copy
                             </>
                           )}
                         </button>
@@ -565,39 +575,38 @@ export default function AdminPage() {
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
 
-          {/* Traffic Attribution & Devices */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Traffic Channels */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-              <h2 className="text-sm font-extrabold text-slate-900 mb-0.5">
-                Traffic Sources
-              </h2>
-              <p className="text-xs text-slate-500 mb-4">
-                Attributed from UTM tags & referrers
+          {/* Traffic and devices */}
+          <section className="grid gap-8 md:grid-cols-2">
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#10201A]">Traffic sources</h2>
+              <p className="mt-0.5 text-[13px] text-[#5C6B63]">
+                Attributed from UTM tags and referrers.
               </p>
 
-              <div className="space-y-3">
+              <div className="mt-4 space-y-4">
                 {analytics.trafficSources.length === 0 ? (
-                  <p className="text-xs text-slate-400">No traffic sources logged yet.</p>
+                  <p className="text-[13px] text-[#8A958F]">No traffic sources logged yet.</p>
                 ) : (
-                  analytics.trafficSources.map((s, idx) => {
-                    const totalClicks = analytics.summary.totalClicks || 1;
-                    const pct = Math.round((s.clicks / totalClicks) * 100);
+                  analytics.trafficSources.map((s, index) => {
+                    const total = analytics.summary.totalClicks || 1;
+                    const pct = Math.round((s.clicks / total) * 100);
                     return (
-                      <div key={idx} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-slate-800 capitalize">
-                            {s.source_channel === 'meta' ? 'Meta Ads (Facebook & IG)' : s.source_channel}
+                      <div key={index}>
+                        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                          <span className="font-semibold capitalize text-[#26352E]">
+                            {s.source_channel === 'meta'
+                              ? 'Meta ads (Facebook & Instagram)'
+                              : s.source_channel}
                           </span>
-                          <span className="text-slate-500 tabular-nums">
-                            <strong className="text-slate-900">{s.clicks}</strong> ({pct}%)
+                          <span className="tabular-nums text-[#5C6B63]">
+                            <span className="font-semibold text-[#10201A]">{s.clicks}</span> ({pct}%)
                           </span>
                         </div>
-                        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#10201A]/10">
                           <div
-                            className="bg-[#0B4A32] h-full rounded-full transition-all duration-500"
+                            className="h-full rounded-full bg-[#0B4A32]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -608,40 +617,35 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Devices Breakdown */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-              <h2 className="text-sm font-extrabold text-slate-900 mb-0.5">
-                Devices Used
-              </h2>
-              <p className="text-xs text-slate-500 mb-4">
-                Mobile vs desktop visitors
-              </p>
+            <div>
+              <h2 className="text-[15px] font-semibold text-[#10201A]">Devices used</h2>
+              <p className="mt-0.5 text-[13px] text-[#5C6B63]">Mobile versus desktop visitors.</p>
 
-              <div className="space-y-3">
+              <div className="mt-4 space-y-4">
                 {analytics.devices.length === 0 ? (
-                  <p className="text-xs text-slate-400">No device data logged yet.</p>
+                  <p className="text-[13px] text-[#8A958F]">No device data logged yet.</p>
                 ) : (
-                  analytics.devices.map((dev, idx) => {
-                    const totalClicks = analytics.summary.totalClicks || 1;
-                    const pct = Math.round((dev.clicks / totalClicks) * 100);
+                  analytics.devices.map((dev, index) => {
+                    const total = analytics.summary.totalClicks || 1;
+                    const pct = Math.round((dev.clicks / total) * 100);
                     return (
-                      <div key={idx} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-slate-800 capitalize flex items-center gap-1.5">
+                      <div key={index}>
+                        <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                          <span className="inline-flex items-center gap-1.5 font-semibold capitalize text-[#26352E]">
                             {dev.device_type === 'mobile' ? (
-                              <Smartphone className="w-3.5 h-3.5 text-[#0B4A32]" />
+                              <Smartphone className="h-3.5 w-3.5 text-[#0B4A32]" />
                             ) : (
-                              <Globe className="w-3.5 h-3.5 text-slate-500" />
+                              <Globe className="h-3.5 w-3.5 text-[#8A958F]" />
                             )}
-                            <span>{dev.device_type}</span>
+                            {dev.device_type}
                           </span>
-                          <span className="text-slate-500 tabular-nums">
-                            <strong className="text-slate-900">{dev.clicks}</strong> ({pct}%)
+                          <span className="tabular-nums text-[#5C6B63]">
+                            <span className="font-semibold text-[#10201A]">{dev.clicks}</span> ({pct}%)
                           </span>
                         </div>
-                        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#10201A]/10">
                           <div
-                            className="bg-slate-800 h-full rounded-full transition-all duration-500"
+                            className="h-full rounded-full bg-[#5C6B63]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
@@ -651,450 +655,464 @@ export default function AdminPage() {
                 )}
               </div>
             </div>
-          </div>
+          </section>
 
-          {/* Live Click Activity Stream */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-            <h2 className="text-sm font-extrabold text-slate-900 mb-0.5">
-              Recent Click Activity
-            </h2>
-            <p className="text-xs text-slate-500 mb-4">
-              Latest 50 tracked user redirects
+          {/* Recent activity */}
+          <section>
+            <h2 className="text-[15px] font-semibold text-[#10201A]">Recent activity</h2>
+            <p className="mt-0.5 text-[13px] text-[#5C6B63]">
+              Latest 50 tracked redirects.
             </p>
 
-            {/* Mobile Activity Cards */}
-            <div className="sm:hidden space-y-2.5">
+            {/* Mobile */}
+            <div className="mt-4 divide-y divide-[#10201A]/10 border-y border-[#10201A]/10 sm:hidden">
               {analytics.recentClicks.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">No clicks tracked yet.</p>
+                <p className="py-4 text-center text-[13px] text-[#8A958F]">No clicks tracked yet.</p>
               ) : (
                 analytics.recentClicks.map((c) => (
-                  <div key={c.id} className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl space-y-1.5">
+                  <div key={c.id} className="py-3">
                     <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-900 line-clamp-1">
+                      <p className="truncate text-[15px] font-semibold text-[#10201A]">
                         {c.deal_name || `Deal #${c.deal_id}`}
-                      </span>
-                      <span className="shrink-0 text-[10px] font-bold text-[#0B4A32] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                      </p>
+                      <p className="shrink-0 text-[13px] text-[#5C6B63]">
                         {c.utm_source || 'direct'}
-                      </span>
+                      </p>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-slate-500">
-                      <span className="capitalize">{c.device_type} • {c.browser}</span>
-                      <span className="font-mono text-[10px]">{c.ip_address}</span>
-                    </div>
-                    <div className="text-[10px] text-slate-400 font-mono tabular-nums">
-                      {c.created_at} {c.utm_campaign ? `• ${c.utm_campaign}` : ''}
-                    </div>
+                    <p className="mt-0.5 text-[13px] capitalize text-[#5C6B63]">
+                      {c.device_type} · {c.browser}
+                    </p>
+                    <p className="mt-0.5 text-[12px] tabular-nums text-[#8A958F]">
+                      {c.created_at}
+                      {c.utm_campaign ? ` · ${c.utm_campaign}` : ''}
+                    </p>
                   </div>
                 ))
               )}
             </div>
 
-            {/* Desktop Activity Table */}
-            <div className="hidden sm:block overflow-x-auto text-xs">
-              <table className="w-full text-left whitespace-nowrap">
+            {/* Desktop */}
+            <div className="mt-4 hidden overflow-x-auto text-[13px] sm:block">
+              <table className="w-full whitespace-nowrap text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
-                    <th className="pb-3">Timestamp</th>
-                    <th className="pb-3">Deal Destination</th>
-                    <th className="pb-3">Channel / Source</th>
-                    <th className="pb-3">Device & Browser</th>
-                    <th className="pb-3">Visitor IP</th>
+                  <tr className="border-b border-[#10201A]/10 text-[#5C6B63]">
+                    <th className="pb-2.5 font-medium">Timestamp</th>
+                    <th className="pb-2.5 font-medium">Deal</th>
+                    <th className="pb-2.5 font-medium">Source</th>
+                    <th className="pb-2.5 font-medium">Device</th>
+                    <th className="pb-2.5 font-medium">IP</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tbody className="divide-y divide-[#10201A]/10">
                   {analytics.recentClicks.map((c) => (
-                    <tr key={c.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 text-slate-500 text-[11px] tabular-nums font-mono">{c.created_at}</td>
-                      <td className="py-2.5 font-bold text-slate-900">
+                    <tr key={c.id}>
+                      <td className="py-2.5 font-mono text-[12px] tabular-nums text-[#5C6B63]">
+                        {c.created_at}
+                      </td>
+                      <td className="py-2.5 font-semibold text-[#10201A]">
                         {c.deal_name || `Deal #${c.deal_id}`}
                       </td>
                       <td className="py-2.5">
-                        <span className="font-semibold text-[#0B4A32] bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded">
+                        <span className="font-semibold text-[#0B4A32]">
                           {c.utm_source || 'direct'}
                         </span>
                         {c.utm_campaign && (
-                          <span className="text-[10px] text-slate-400 ml-1">({c.utm_campaign})</span>
+                          <span className="ml-1 text-[12px] text-[#8A958F]">({c.utm_campaign})</span>
                         )}
                       </td>
-                      <td className="py-2.5 text-slate-600 capitalize">
-                        {c.device_type} • {c.browser}
+                      <td className="py-2.5 capitalize text-[#44534B]">
+                        {c.device_type} · {c.browser}
                       </td>
-                      <td className="py-2.5 font-mono text-[11px] text-slate-400">{c.ip_address}</td>
+                      <td className="py-2.5 font-mono text-[12px] text-[#8A958F]">{c.ip_address}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         </div>
       )}
 
-      {/* =================================================================== */}
-      {/* TAB 2: DEAL CATALOG CMS */}
-      {/* =================================================================== */}
+      {/* TAB: DEALS */}
       {tab === 'deals' && (
-        <div className="space-y-3.5">
-          {/* Meta Ads Strategy Card */}
-          <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-[#0B4A32] shrink-0 mt-0.5" />
-            <div className="text-xs text-emerald-950 leading-relaxed">
-              <strong className="block font-extrabold">Meta Ads Landing Strategy (Option 2 Active)</strong>
-              <span>
-                Copy the <strong>Ad Link</strong> for a compliant guide like <strong>TaskArena</strong> (<code className="bg-white/80 px-1 rounded">/deal/taskarena?utm_source=meta</code>). Meta reviews that clean page while real Facebook visitors can browse the full catalog (including <strong>Lovelane</strong>) with full UTM attribution preserved.
-              </span>
-            </div>
+        <div className="pt-8">
+          <div className="flex items-start gap-2.5 border-l-2 border-[#B7791F] pl-3 text-[13px] leading-6 text-[#6B4E16]">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              <strong className="font-semibold">Meta ads strategy.</strong> Copy the ad link for a
+              compliant guide page such as{' '}
+              <code className="rounded bg-[#10201A]/5 px-1 text-[12px]">/deal/taskarena?utm_source=meta</code>.
+              Meta reviews that clean page while real visitors can browse the full catalog.
+            </p>
           </div>
 
-          {/* Search bar */}
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="relative mt-5 max-w-md">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A958F]" />
             <input
               type="text"
-              placeholder="Search deals by title, category, or slug..."
+              placeholder="Search deals by title, category or slug"
               value={dealSearch}
               onChange={(e) => setDealSearch(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-sm sm:text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#0B4A32] shadow-sm"
+              className={`${inputClass} py-2.5 pl-9 pr-3 text-[13px]`}
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3">
+          <div className="mt-4 divide-y divide-[#10201A]/10 border-y border-[#10201A]/10">
             {filteredDeals.map((d) => (
-              <div
-                key={d.id}
-                className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div key={d.id} className="py-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-                        {d.category}
-                      </span>
-                      <span className="text-xs font-bold text-[#0B4A32] tabular-nums">
+                    <div className="flex flex-wrap items-baseline gap-x-2 text-[13px] text-[#5C6B63]">
+                      <span className="capitalize">{d.category}</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-semibold tabular-nums text-[#0B4A32]">
                         {d.payout_range}
                       </span>
                     </div>
-                    <h3 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                      {d.title}
-                    </h3>
+                    <h3 className="mt-1 text-[15px] font-semibold text-[#10201A]">{d.title}</h3>
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-6 text-[#5C6B63]">
+                      {d.summary}
+                    </p>
                   </div>
 
-                  {/* Quick Toggles */}
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => handleToggleStatus(d)}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-full border active:scale-95 transition-all ${
-                        d.status === 'active'
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-slate-100 text-slate-600 border-slate-300 hover:bg-slate-200'
-                      }`}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#10201A]/10 bg-white px-2.5 py-1.5 text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#10201A]"
                     >
-                      {d.status === 'active' ? '● Active' : '○ Paused'}
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          d.status === 'active' ? 'bg-[#0B4A32]' : 'bg-[#B7791F]'
+                        }`}
+                      />
+                      {d.status === 'active' ? 'Active' : 'Paused'}
                     </button>
 
                     <button
                       onClick={() => handleToggleMetaSafe(d)}
-                      className={`text-[11px] font-bold px-3 py-1.5 rounded-full border active:scale-95 transition-all ${
-                        d.is_meta_safe
-                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                          : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                      }`}
+                      className="rounded-md border border-[#10201A]/10 bg-white px-2.5 py-1.5 text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#10201A]"
                     >
-                      {d.is_meta_safe ? '🛡️ Meta Safe' : '⚠️ Hidden from Meta'}
+                      {d.is_meta_safe ? 'Meta safe' : 'Hidden from Meta'}
                     </button>
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 line-clamp-2">
-                  {d.summary}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
-                  <div className="flex items-center gap-3">
-                    <span>Clicks: <strong className="text-slate-900 tabular-nums">{d.click_count || 0}</strong></span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-[13px] text-[#5C6B63]">
+                  <div className="flex items-center gap-4">
+                    <span>
+                      Clicks{' '}
+                      <strong className="font-semibold tabular-nums text-[#10201A]">
+                        {d.click_count || 0}
+                      </strong>
+                    </span>
                     <a
                       href={d.affiliate_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-slate-600 hover:text-[#0B4A32] inline-flex items-center gap-1 font-semibold"
+                      className="inline-flex items-center gap-1 font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32]"
                     >
-                      <span>Open Link</span>
-                      <ExternalLink className="w-3 h-3" />
+                      Open link
+                      <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
 
-                  {/* Touch-friendly Action Bar */}
-                  <div className="flex items-center gap-2 w-full sm:w-auto pt-1 sm:pt-0">
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => copyTrackingLink(d.slug || d.id)}
-                      className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 active:scale-95 px-3 py-2 rounded-xl transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-[#10201A]/10 bg-white px-2.5 py-1.5 font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32]"
                     >
                       {copiedSlug === (d.slug || d.id) ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-[#0B4A32]" />
-                          <span className="text-[#0B4A32]">Copied</span>
+                          <Check className="h-3.5 w-3.5" />
+                          Copied
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Ad Link</span>
+                          <Copy className="h-3.5 w-3.5" />
+                          Copy ad link
                         </>
                       )}
                     </button>
 
                     <button
                       onClick={() => startEdit(d)}
-                      className="inline-flex items-center justify-center gap-1 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 px-3 py-2 rounded-xl transition-all"
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1.5 font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32]"
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
+                      <Edit3 className="h-3.5 w-3.5" />
+                      Edit
                     </button>
 
                     <button
                       onClick={() => handleDelete(d.id, d.title)}
-                      className="p-2 bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 active:scale-95 rounded-xl transition-all"
+                      className="rounded-md p-1.5 text-[#8A958F] transition-colors duration-200 hover:text-rose-600"
                       aria-label={`Delete ${d.title}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               </div>
             ))}
+
+            {filteredDeals.length === 0 && (
+              <p className="py-8 text-center text-[13px] text-[#8A958F]">
+                No deals match your search.
+              </p>
+            )}
           </div>
         </div>
       )}
 
-      {/* =================================================================== */}
-      {/* TAB 3: ADD / EDIT DEAL FORM */}
-      {/* =================================================================== */}
+      {/* TAB: FORM */}
       {tab === 'form' && (
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 shadow-sm">
-          <div className="mb-5 pb-4 border-b border-slate-200 flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-extrabold text-slate-900">
-                {editingDeal ? `Edit: ${editingDeal.title}` : 'Publish New Deal'}
-              </h2>
-              <p className="text-xs text-slate-500">
-                Updates appear immediately on the public site & tracking links
-              </p>
-            </div>
+        <div className="pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-[#5C6B63]">Fields marked * are required.</p>
             {editingDeal && (
               <button
                 onClick={resetForm}
-                className="text-xs font-bold text-slate-500 hover:text-slate-900 underline shrink-0"
+                className="text-[13px] font-semibold text-[#0B4A32] underline underline-offset-4"
               >
-                New Deal
+                Start a new deal instead
               </button>
             )}
           </div>
 
-          <form onSubmit={handleSaveDeal} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <form onSubmit={handleSaveDeal} className="mt-4 space-y-5 rounded-lg border border-[#10201A]/10 bg-white p-5 sm:p-6">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Deal Title *</label>
+                <label className={labelClass}>Deal title *</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. TaskArena — Train AI Models"
+                  placeholder="e.g. TaskArena, train AI models"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
-
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">URL Slug</label>
+                <label className={labelClass}>URL slug</label>
                 <input
                   type="text"
                   placeholder="e.g. taskarena"
                   value={formData.slug}
                   onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Category</label>
+                <label className={labelClass}>Category</label>
                 <select
                   value={formData.category}
                   onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 >
                   <option value="microtasks">Microtasks & AI</option>
                   <option value="finance">Loans & Credit</option>
-                  <option value="dating">Chat & Social (Dating)</option>
+                  <option value="dating">Chat & Social</option>
                   <option value="betting">Cashback & Promos</option>
                   <option value="freelance">Writing & Typing</option>
-                  <option value="affiliate">E-Commerce & Reselling</option>
+                  <option value="affiliate">E-commerce & Reselling</option>
                   <option value="surveys">Paid Surveys</option>
                 </select>
               </div>
-
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Earning Potential *</label>
+                <label className={labelClass}>Earning potential *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Ksh 1,500 – 4,500 / day"
                   value={formData.payout_range}
                   onChange={(e) => setFormData({ ...formData, payout_range: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
-
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Payout Method</label>
+                <label className={labelClass}>Payout method</label>
                 <input
                   type="text"
                   placeholder="e.g. Direct M-Pesa"
                   value={formData.payment_method}
                   onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-700 font-bold mb-1.5">
-                Target Destination URL *
-              </label>
+              <label className={labelClass}>Target destination URL *</label>
               <input
                 type="url"
                 required
                 placeholder="https://example.com"
                 value={formData.affiliate_url}
                 onChange={(e) => setFormData({ ...formData, affiliate_url: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs text-slate-700 font-bold mb-1.5">Short Card Summary</label>
+              <label className={labelClass}>Short card summary</label>
               <textarea
                 rows={2}
-                placeholder="Brief summary visible on the home feed..."
+                placeholder="Brief summary visible on the deals feed"
                 value={formData.summary}
                 onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs text-slate-700 font-bold mb-1.5">Full Guide Description</label>
+              <label className={labelClass}>Full guide description</label>
               <textarea
                 rows={3}
-                placeholder="Detailed guide for the full deal page..."
+                placeholder="Detailed guide for the deal page"
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                className={inputClass}
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Requirements (one per line)</label>
+                <label className={labelClass}>Requirements (one per line)</label>
                 <textarea
                   rows={3}
                   value={formData.requirements}
                   onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
-
               <div>
-                <label className="block text-xs text-slate-700 font-bold mb-1.5">Steps to Join (one per line)</label>
+                <label className={labelClass}>Steps to join (one per line)</label>
                 <textarea
                   rows={3}
                   value={formData.steps}
                   onChange={(e) => setFormData({ ...formData, steps: e.target.value })}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32] focus:bg-white"
+                  className={inputClass}
                 />
               </div>
             </div>
 
-            <label className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-3 cursor-pointer">
-              <div>
-                <span className="font-bold text-slate-900 block text-xs">
-                  Meta Ads Review Safe
+            <label className="flex cursor-pointer items-start justify-between gap-4 rounded-md border border-[#10201A]/10 bg-[#F8FAF8] p-4">
+              <span>
+                <span className="block text-[13px] font-semibold text-[#10201A]">
+                  Meta ads review safe
                 </span>
-                <span className="text-[11px] text-slate-600 block mt-0.5">
-                  Enable for safe gigs (TaskArena, surveys). Disable for dating or gambling deals so Meta bots & ad traffic never see them.
+                <span className="mt-0.5 block text-[13px] leading-5 text-[#5C6B63]">
+                  Enable for safe work and survey deals. Disable for sensitive categories so Meta
+                  bots and ad traffic never see them.
                 </span>
-              </div>
+              </span>
               <input
                 type="checkbox"
                 checked={formData.is_meta_safe}
                 onChange={(e) => setFormData({ ...formData, is_meta_safe: e.target.checked })}
-                className="w-5 h-5 rounded text-[#0B4A32] focus:ring-[#0B4A32] shrink-0"
+                className="mt-0.5 h-5 w-5 shrink-0 rounded border-[#10201A]/20 accent-[#0B4A32] focus:ring-[#0B4A32]"
               />
             </label>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-2 border-t border-[#10201A]/10 pt-4">
               <button
                 type="button"
                 onClick={() => setTab('deals')}
-                className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
+                className="rounded-md px-4 py-2.5 text-[13px] font-semibold text-[#5C6B63] transition-colors duration-200 hover:text-[#10201A]"
               >
                 Cancel
               </button>
-
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 sm:flex-initial px-6 py-3 rounded-xl bg-[#0B4A32] hover:bg-[#083826] text-white font-extrabold text-xs shadow-sm active:scale-95 transition-all"
+                className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-5 py-2.5 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826] disabled:opacity-60"
               >
-                {loading ? 'Saving...' : editingDeal ? 'Save Changes' : 'Publish Deal'}
+                {loading ? 'Saving...' : editingDeal ? 'Save changes' : 'Publish deal'}
               </button>
             </div>
           </form>
         </div>
       )}
 
-      {/* Mobile Sticky Bottom Tab Bar */}
-      <nav
-        aria-label="Admin Mobile Navigation"
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]"
-      >
-        <div className="grid grid-cols-3 gap-2 max-w-md mx-auto">
-          <button
-            onClick={() => { setTab('analytics'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'analytics'
-                ? 'text-[#0B4A32] bg-emerald-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Analytics</span>
-          </button>
+      {/* TAB: LANDING PAGE SETTINGS */}
+      {tab === 'settings' && (
+        <div className="max-w-2xl pt-8">
+          <p className="text-[13px] leading-6 text-[#5C6B63]">
+            These values control the home page hero and the WhatsApp buttons. Leave a field empty
+            to fall back to the defaults in <code className="text-[12px]">backend/.env</code>.
+          </p>
 
-          <button
-            onClick={() => { setTab('deals'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'deals'
-                ? 'text-[#0B4A32] bg-emerald-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <ListOrdered className="w-4 h-4" />
-            <span>Deals ({deals.length})</span>
-          </button>
+          <form onSubmit={handleSaveSettings} className="mt-5 space-y-5">
+            <div>
+              <label className={labelClass}>WhatsApp channel URL</label>
+              <input
+                type="url"
+                placeholder="https://whatsapp.com/channel/..."
+                value={settingsForm.whatsapp_channel_url}
+                onChange={(e) =>
+                  setSettingsForm({ ...settingsForm, whatsapp_channel_url: e.target.value })
+                }
+                className={inputClass}
+              />
+              <p className="mt-1 text-[13px] text-[#5C6B63]">Must start with https://.</p>
+            </div>
 
-          <button
-            onClick={() => { resetForm(); setTab('form'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-            className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-[11px] font-bold transition-colors ${
-              tab === 'form'
-                ? 'text-[#0B4A32] bg-emerald-50'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            <Plus className="w-4 h-4" />
-            <span>{editingDeal ? 'Edit' : 'Add Deal'}</span>
-          </button>
+            <div>
+              <label className={labelClass}>Landing headline</label>
+              <input
+                type="text"
+                maxLength={160}
+                placeholder="We equip you with real ways to earn online."
+                value={settingsForm.landing_heading}
+                onChange={(e) =>
+                  setSettingsForm({ ...settingsForm, landing_heading: e.target.value })
+                }
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className={labelClass}>Landing description</label>
+              <textarea
+                rows={5}
+                maxLength={800}
+                value={settingsForm.landing_description}
+                onChange={(e) =>
+                  setSettingsForm({ ...settingsForm, landing_description: e.target.value })
+                }
+                className={inputClass}
+              />
+              <p className="mt-1 text-[13px] text-[#5C6B63]">
+                Shown under the headline. Describe how PesaDeals helps people earn online.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 border-t border-[#10201A]/10 pt-4">
+              <button
+                type="button"
+                onClick={() => loadDashboardData()}
+                className="rounded-md px-4 py-2.5 text-[13px] font-semibold text-[#5C6B63] transition-colors duration-200 hover:text-[#10201A]"
+              >
+                Reset
+              </button>
+              <button
+                type="submit"
+                disabled={loading}
+                className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-5 py-2.5 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826] disabled:opacity-60"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {loading ? 'Saving...' : 'Save changes'}
+              </button>
+            </div>
+
+            {settingsStatus && (
+              <p className="text-[13px] font-semibold text-[#0B4A32]">{settingsStatus}</p>
+            )}
+          </form>
         </div>
-      </nav>
+      )}
     </div>
   );
 }

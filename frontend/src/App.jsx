@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Logo from './components/Logo';
 import WhatsAppIcon from './components/WhatsAppIcon';
@@ -12,8 +12,19 @@ import LegalPage from './pages/LegalPage';
 import { isMetaTraffic, fetchSiteSettings } from './api';
 
 export default function App() {
+  return (
+    <BrowserRouter>
+      <Shell />
+    </BrowserRouter>
+  );
+}
+
+function Shell() {
+  const location = useLocation();
   const metaSafeActive = isMetaTraffic();
   const [whatsappUrl, setWhatsappUrl] = useState('');
+  const isAdminRoute =
+    location.pathname.startsWith('/admin') || location.pathname === '/login';
 
   useEffect(() => {
     let active = true;
@@ -26,22 +37,22 @@ export default function App() {
   }, []);
 
   return (
-    <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-[#F4F5F1] text-[#10201A]">
-        <Navbar isMetaMode={metaSafeActive} />
+    <div className="flex min-h-screen flex-col bg-[#F4F5F1] text-[#10201A]">
+      {!isAdminRoute && <Navbar isMetaMode={metaSafeActive} />}
 
-        <div className="flex-1">
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/deals" element={<DealsPage />} />
-            <Route path="/deal/:slug" element={<DealDetailPage />} />
-            <Route path="/admin" element={<AdminPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/legal/:type" element={<LegalPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </div>
+      <div className="flex-1">
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/deals" element={<DealsPage />} />
+          <Route path="/deal/:slug" element={<DealDetailPage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/legal/:type" element={<LegalPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </div>
 
+      {!isAdminRoute && (
         <footer className="border-t border-[#10201A]/10 bg-[#F4F5F1] px-5 py-10 sm:px-8">
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col gap-7 sm:flex-row sm:items-start sm:justify-between">
@@ -96,7 +107,7 @@ export default function App() {
             </p>
           </div>
         </footer>
-      </div>
-    </BrowserRouter>
+      )}
+    </div>
   );
 }
