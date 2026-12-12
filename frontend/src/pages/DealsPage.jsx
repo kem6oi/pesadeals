@@ -41,62 +41,58 @@ export default function DealsPage() {
 
   return (
     <div>
-      {/* Non-Affiliation & Independent Tips Header */}
-      <div className="bg-amber-50/90 border-b border-amber-200 px-4 py-2.5 text-center">
-        <p className="text-[11px] sm:text-xs font-semibold text-amber-950 max-w-2xl mx-auto flex items-center justify-center gap-1.5">
-          <Info className="w-4 h-4 text-amber-700 shrink-0" />
-          <span>
-            <strong>Notice:</strong> We are not affiliated with any platform listed — we only share tips, ideas, and free guides.
-          </span>
+      {/* Notice */}
+      <div className="border-b border-[#B7791F]/20 bg-[#FBF7EC] px-4 py-2.5 text-center">
+        <p className="mx-auto flex max-w-2xl items-center justify-center gap-1.5 text-[12px] font-medium text-[#6B4E16] sm:text-[13px]">
+          <Info className="h-3.5 w-3.5 shrink-0" />
+          <span>We are not affiliated with any platform listed. We only share free tips and guides.</span>
         </p>
       </div>
 
       {/* Page intro */}
-      <section className="px-4 pt-4 max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between gap-3">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Home</span>
-          </Link>
-          <span className="text-[11px] text-[#008744] font-bold">
-            Free Informational Guides
-          </span>
+      <section className="mx-auto w-full max-w-2xl px-4 pt-6">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5C6B63] transition-colors duration-200 hover:text-[#0B4A32]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Home</span>
+        </Link>
+        <div className="mt-4 flex items-end justify-between gap-4">
+          <h1 className="font-display text-3xl leading-none tracking-[-0.02em] text-[#10201A] sm:text-4xl">
+            Earning tips
+          </h1>
+          <span className="text-[13px] text-[#5C6B63]">Free guides</span>
         </div>
-        <h1 className="mt-3 text-lg font-extrabold tracking-tight text-slate-900">
-          Earning tips & ideas
-        </h1>
-        <p className="mt-0.5 text-xs text-slate-500">
-          Browse practical online side hustles, then join our WhatsApp channel for new tips.
+        <p className="mt-2 text-[13px] leading-6 text-[#5C6B63]">
+          Practical online side hustles. Join our WhatsApp channel for new tips.
         </p>
       </section>
 
       {/* Search & Category Filter Section */}
-      <section className="px-4 pt-3 pb-2 max-w-2xl mx-auto w-full">
+      <section className="mx-auto w-full max-w-2xl px-4 pb-2 pt-4">
         {/* Search Input */}
         <div className="relative mb-3">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A958F]" />
           <input
             type="text"
-            placeholder="Search hustle tips (e.g. TaskArena, typing, surveys)..."
+            placeholder="Search tips (e.g. TaskArena, typing, surveys)"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#008744] shadow-sm transition-colors"
+            className="w-full rounded-lg border border-[#10201A]/10 bg-white py-2.5 pl-10 pr-4 text-[13px] text-[#10201A] placeholder-[#8A958F] transition-colors duration-200 focus:border-[#0B4A32] focus:outline-none"
           />
         </div>
 
         {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-1">
           {visibleCategories.map((cat) => (
             <button
               key={cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200 ${
                 selectedCategory === cat.id
-                  ? 'bg-[#008744] text-white shadow-sm'
-                  : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
+                  ? 'bg-[#0B4A32] text-[#F4F5F1]'
+                  : 'border border-[#10201A]/10 bg-white text-[#5C6B63] hover:text-[#10201A]'
               }`}
             >
               {cat.label}
@@ -107,30 +103,27 @@ export default function DealsPage() {
 
       {/* Main Deals Feed */}
       <main className="px-4 py-2 max-w-2xl mx-auto w-full">
-        <div className="flex items-center justify-between mb-3 px-1">
-          <span className="text-xs font-bold text-slate-700">
-            {loading ? 'Finding tips...' : `${deals.length} Money-Making Tips & Ideas`}
-          </span>
-          <span className="text-[11px] text-[#008744] font-bold">
-            Free Informational Guides
+        <div className="mb-3 flex items-center justify-between px-1">
+          <span className="text-[13px] font-semibold text-[#44534B]">
+            {loading ? 'Finding tips...' : `${deals.length} tips and ideas`}
           </span>
         </div>
 
         {loading ? (
           <div className="grid grid-cols-1 gap-3 py-4">
             {[1, 2, 3].map((n) => (
-              <div key={n} className="h-36 bg-white rounded-2xl animate-pulse border border-slate-200" />
+              <div key={n} className="h-36 animate-pulse rounded-lg border border-[#10201A]/10 bg-white" />
             ))}
           </div>
         ) : deals.length === 0 ? (
-          <div className="py-12 text-center bg-white rounded-2xl border border-slate-200 p-6 my-4 shadow-sm">
-            <p className="text-sm font-bold text-slate-900 mb-1">No tips match your search</p>
-            <p className="text-xs text-slate-500 mb-4">Try clearing your search query or pick another category.</p>
+          <div className="my-4 rounded-lg border border-[#10201A]/10 bg-white p-6 py-12 text-center">
+            <p className="mb-1 text-[15px] font-semibold text-[#10201A]">No tips match your search</p>
+            <p className="mb-4 text-[13px] text-[#5C6B63]">Try clearing your search or picking another category.</p>
             <button
               onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
-              className="text-xs font-bold text-[#008744] underline"
+              className="text-[13px] font-semibold text-[#0B4A32] underline underline-offset-4"
             >
-              Reset Filters
+              Reset filters
             </button>
           </div>
         ) : (

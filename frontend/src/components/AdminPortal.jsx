@@ -226,7 +226,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
           <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <span>Deal & Click Manager</span>
             {isAuthenticated && (
-              <span className="text-[10px] font-bold bg-[#008744]/10 text-[#008744] border border-[#008744]/20 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-bold bg-[#0B4A32]/10 text-[#0B4A32] border border-[#0B4A32]/20 px-2 py-0.5 rounded-full">
                 Live
               </span>
             )}
@@ -250,11 +250,11 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 placeholder="Enter secret key..."
                 value={secret}
                 onChange={(e) => setSecret(e.target.value)}
-                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#008744]"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#0B4A32]"
               />
               <button
                 type="submit"
-                className="w-full bg-[#008744] hover:bg-[#007038] text-white font-bold text-sm py-2.5 rounded-xl transition-colors shadow-sm"
+                className="w-full bg-[#0B4A32] hover:bg-[#083826] text-white font-bold text-sm py-2.5 rounded-xl transition-colors shadow-sm"
               >
                 Access Dashboard
               </button>
@@ -268,7 +268,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 onClick={() => { setTab('analytics'); loadData(secret); }}
                 className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 transition-all ${
                   tab === 'analytics'
-                    ? 'border-[#008744] text-[#008744]'
+                    ? 'border-[#0B4A32] text-[#0B4A32]'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -280,7 +280,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 onClick={() => setTab('deals')}
                 className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 transition-all ${
                   tab === 'deals'
-                    ? 'border-[#008744] text-[#008744]'
+                    ? 'border-[#0B4A32] text-[#0B4A32]'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -292,7 +292,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 onClick={() => { resetForm(); setTab('new'); }}
                 className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 transition-all ${
                   tab === 'new'
-                    ? 'border-[#008744] text-[#008744]'
+                    ? 'border-[#0B4A32] text-[#0B4A32]'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -304,7 +304,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 onClick={() => { setSettingsStatus(''); setTab('settings'); }}
                 className={`flex items-center gap-1.5 text-xs font-bold pb-3 border-b-2 whitespace-nowrap transition-all ${
                   tab === 'settings'
-                    ? 'border-[#008744] text-[#008744]'
+                    ? 'border-[#0B4A32] text-[#0B4A32]'
                     : 'border-transparent text-slate-500 hover:text-slate-900'
                 }`}
               >
@@ -334,7 +334,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                   </div>
                   <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
                     <span className="text-xs text-slate-500 font-semibold block mb-1">Unique Visitors</span>
-                    <span className="text-2xl font-black text-[#008744] tabular-nums">
+                    <span className="text-2xl font-black text-[#0B4A32] tabular-nums">
                       {analytics.summary.uniqueVisitors}
                     </span>
                   </div>
@@ -366,7 +366,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                           <tr key={d.id} className="hover:bg-slate-50">
                             <td className="p-3 font-semibold text-slate-900">{d.title}</td>
                             <td className="p-3 capitalize text-slate-500">{d.category}</td>
-                            <td className="p-3 text-right font-bold text-[#008744] tabular-nums">
+                            <td className="p-3 text-right font-bold text-[#0B4A32] tabular-nums">
                               {d.tracked_clicks}
                             </td>
                             <td className="p-3 text-right font-medium text-slate-600 tabular-nums">
@@ -393,7 +393,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                           <div key={i} className="flex items-center justify-between py-1 border-b border-slate-200/60 last:border-0">
                             <span className="capitalize font-semibold text-slate-800">{s.source_channel}</span>
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-[#008744] tabular-nums">{s.clicks} clicks</span>
+                              <span className="font-bold text-[#0B4A32] tabular-nums">{s.clicks} clicks</span>
                               <span className="text-[11px] text-slate-500 tabular-nums">({s.unique_visitors} unique)</span>
                             </div>
                           </div>
@@ -440,7 +440,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                             <td className="p-2.5 font-bold text-slate-900">{c.deal_name || `Deal #${c.deal_id}`}</td>
                             <td className="p-2.5 capitalize">{c.device_type} ({c.browser})</td>
                             <td className="p-2.5">
-                              <span className="font-semibold text-[#008744]">{c.utm_source || 'direct'}</span>
+                              <span className="font-semibold text-[#0B4A32]">{c.utm_source || 'direct'}</span>
                               {c.utm_campaign && <span className="text-slate-500"> / {c.utm_campaign}</span>}
                             </td>
                             <td className="p-2.5 font-mono text-slate-500">{c.ip_address}</td>
@@ -477,7 +477,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       </div>
                       <p className="text-slate-600 line-clamp-1 mb-1">{d.summary}</p>
                       <div className="flex items-center gap-3 text-[11px] text-slate-500">
-                        <span className="text-[#008744] font-bold tabular-nums">{d.payout_range}</span>
+                        <span className="text-[#0B4A32] font-bold tabular-nums">{d.payout_range}</span>
                         <span>Total Clicks: {d.click_count || 0}</span>
                         <a href={d.affiliate_url} target="_blank" rel="noreferrer" className="text-slate-600 hover:text-slate-900 flex items-center gap-1 font-medium">
                           <span>Link</span>
@@ -519,7 +519,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       placeholder="e.g. Swahili Speech Annotation"
                       value={formData.title}
                       onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                   <div>
@@ -527,7 +527,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     >
                       <option value="microtasks">Microtasks & AI</option>
                       <option value="freelance">Freelance & Writing</option>
@@ -547,7 +547,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       placeholder="Ksh 1,500 – 3,500 / day"
                       value={formData.payout_range}
                       onChange={(e) => setFormData({ ...formData, payout_range: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                   <div>
@@ -557,7 +557,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       placeholder="Direct M-Pesa"
                       value={formData.payment_method}
                       onChange={(e) => setFormData({ ...formData, payment_method: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                   <div>
@@ -567,7 +567,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       placeholder="e.g. Instant M-Pesa"
                       value={formData.badge}
                       onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                 </div>
@@ -580,7 +580,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     placeholder="https://..."
                     value={formData.affiliate_url}
                     onChange={(e) => setFormData({ ...formData, affiliate_url: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                 </div>
 
@@ -590,7 +590,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     rows={2}
                     value={formData.summary}
                     onChange={(e) => setFormData({ ...formData, summary: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                 </div>
 
@@ -600,7 +600,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     rows={3}
                     value={formData.description}
                     onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                 </div>
 
@@ -611,7 +611,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       rows={3}
                       value={formData.requirements}
                       onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                   <div>
@@ -620,7 +620,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                       rows={3}
                       value={formData.steps}
                       onChange={(e) => setFormData({ ...formData, steps: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                     />
                   </div>
                 </div>
@@ -636,7 +636,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     type="checkbox"
                     checked={formData.is_meta_safe}
                     onChange={(e) => setFormData({ ...formData, is_meta_safe: e.target.checked })}
-                    className="w-5 h-5 rounded text-[#008744] focus:ring-[#008744]"
+                    className="w-5 h-5 rounded text-[#0B4A32] focus:ring-[#0B4A32]"
                   />
                 </div>
 
@@ -651,7 +651,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-5 py-2 rounded-lg bg-[#008744] hover:bg-[#007038] text-white font-bold shadow-sm"
+                    className="px-5 py-2 rounded-lg bg-[#0B4A32] hover:bg-[#083826] text-white font-bold shadow-sm"
                   >
                     {loading ? 'Saving...' : editingDeal ? 'Update Deal' : 'Publish Deal'}
                   </button>
@@ -677,7 +677,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     placeholder="https://whatsapp.com/channel/..."
                     value={settingsForm.whatsapp_channel_url}
                     onChange={(e) => setSettingsForm({ ...settingsForm, whatsapp_channel_url: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                   <p className="mt-1 text-[10px] text-slate-500">
                     Use the channel or group invite link (it must start with https://).
@@ -692,7 +692,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     placeholder="We equip you with real ways to earn online."
                     value={settingsForm.landing_heading}
                     onChange={(e) => setSettingsForm({ ...settingsForm, landing_heading: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                 </div>
 
@@ -703,7 +703,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                     maxLength={800}
                     value={settingsForm.landing_description}
                     onChange={(e) => setSettingsForm({ ...settingsForm, landing_description: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#008744]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 focus:outline-none focus:border-[#0B4A32]"
                   />
                   <p className="mt-1 text-[10px] text-slate-500">
                     Shown under the headline. Describe how PesaDeals helps people earn online.
@@ -711,7 +711,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                 </div>
 
                 {settingsStatus && (
-                  <p className="text-[11px] font-bold text-[#008744]">{settingsStatus}</p>
+                  <p className="text-[11px] font-bold text-[#0B4A32]">{settingsStatus}</p>
                 )}
 
                 <div className="flex justify-end gap-2 pt-1">
@@ -725,7 +725,7 @@ export default function AdminPortal({ onClose, authToken, onLogout }) {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#008744] hover:bg-[#007038] text-white font-bold shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#0B4A32] hover:bg-[#083826] text-white font-bold shadow-sm"
                   >
                     <Save className="w-4 h-4" />
                     {loading ? 'Saving...' : 'Save Changes'}

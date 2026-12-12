@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Lock, ArrowRight } from 'lucide-react';
+import { Lock, ArrowUpRight } from 'lucide-react';
 import Logo from './Logo';
 import WhatsAppIcon from './WhatsAppIcon';
 import { fetchSiteSettings } from '../api';
@@ -19,35 +19,31 @@ export default function Navbar({ isMetaMode }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-[0_1px_3px_rgba(0,0,0,0.03)] px-4 py-2.5">
-      <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
-        <Link to="/" className="flex items-center gap-2.5 group min-w-0">
-          <Logo size={36} className="group-hover:scale-105 transition-transform shadow-sm rounded-[11px]" />
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="font-extrabold text-slate-900 text-base tracking-tight">PesaDeals</span>
-              <span className="text-[10px] font-bold text-[#008744] bg-[#008744]/10 border border-[#008744]/20 px-1.5 py-0.5 rounded-md">
-                KENYA
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 font-medium truncate">Practical ways to earn online</p>
-          </div>
+    <header className="sticky top-0 z-30 border-b border-[#10201A]/10 bg-[#F4F5F1]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
+        <Link to="/" className="flex shrink-0 items-center">
+          <Logo size={28} />
         </Link>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <nav className="flex items-center gap-3 sm:gap-6">
           {isMetaMode && (
-            <div className="hidden sm:flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#008744]" />
-              <span>Verified Guides</span>
-            </div>
+            <span className="hidden text-[13px] font-medium text-[#0B4A32] md:inline">
+              Verified guides
+            </span>
           )}
 
           <Link
             to="/deals"
-            className="hidden sm:inline-flex items-center gap-1 text-xs font-bold text-slate-600 hover:text-[#008744] px-2.5 py-2 rounded-xl transition-colors"
+            className="hidden text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32] min-[420px]:inline"
           >
-            <span>Earning Tips</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            Earning tips
+          </Link>
+
+          <Link
+            to="/legal/contact"
+            className="hidden text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32] sm:inline"
+          >
+            Contact
           </Link>
 
           {whatsappUrl && (
@@ -55,23 +51,22 @@ export default function Navbar({ isMetaMode }) {
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 text-xs font-bold text-[#06381f] bg-[#25D366] hover:bg-[#1ebe5b] px-3 py-2 rounded-xl shadow-sm active:scale-95 transition-all"
-              title="Join our free WhatsApp channel"
+              className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-3.5 py-2 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826]"
             >
-              <WhatsAppIcon className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">WhatsApp</span>
+              <WhatsAppIcon className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Join WhatsApp</span>
+              <ArrowUpRight className="hidden h-3.5 w-3.5 sm:block" />
             </a>
           )}
 
           <Link
             to="/admin"
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl border border-slate-200 hover:border-slate-300 bg-slate-50 active:scale-95 transition-all"
-            title="Admin Login & Analytics"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-[#5C6B63] transition-colors duration-200 hover:bg-[#10201A]/5 hover:text-[#10201A]"
+            title="Admin login"
           >
-            <Lock className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Admin</span>
+            <Lock className="h-4 w-4" />
           </Link>
-        </div>
+        </nav>
       </div>
     </header>
   );

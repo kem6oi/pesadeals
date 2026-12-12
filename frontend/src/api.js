@@ -14,7 +14,7 @@ export const SITE_SETTING_FALLBACKS = {
   whatsapp_channel_url: import.meta.env.VITE_WHATSAPP_CHANNEL_URL || '',
   landing_heading: 'We equip you with real ways to earn online.',
   landing_description:
-    'PesaDeals Kenya equips people with practical, honest ways to earn online. We share step-by-step guides for AI microtasks, freelancing, reselling and paid surveys — plus verified opportunities and scam alerts. Join our free WhatsApp channel to get new earning ideas first.'
+    'Free, practical guides that show Kenyans how to earn online, from AI microtasks and freelancing to reselling and paid surveys.'
 };
 
 let siteSettingsPromise = null;

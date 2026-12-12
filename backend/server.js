@@ -70,7 +70,7 @@ function getPublicSettings() {
       process.env.LANDING_HEADING || 'We equip you with real ways to earn online',
     landing_description:
       process.env.LANDING_DESCRIPTION ||
-      'PesaDeals Kenya is a free community that equips you with practical, honest ways to earn online — from AI microtasks and freelancing to reselling and paid surveys. Follow our WhatsApp channel for step-by-step guides, verified opportunities and scam alerts.'
+      'Free, practical guides that show Kenyans how to earn online, from AI microtasks and freelancing to reselling and paid surveys.'
   };
 
   const settings = { ...defaults };

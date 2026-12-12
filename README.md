@@ -41,7 +41,7 @@ The home page (`/`) is a focused landing page that explains how **PesaDeals equi
      ```env
      WHATSAPP_CHANNEL_URL=https://whatsapp.com/channel/0029VbDolqDKLaHnpvViHV2J
      LANDING_HEADING=We equip you with real ways to earn online.
-     LANDING_DESCRIPTION=PesaDeals Kenya equips people with practical, honest ways to earn online...
+     LANDING_DESCRIPTION=Free, practical guides that show Kenyans how to earn online...
      ```
 - **API**:
   - `GET /api/settings` — public landing settings.

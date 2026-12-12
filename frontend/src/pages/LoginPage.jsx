@@ -46,75 +46,76 @@ export default function LoginPage({ onLoginSuccess }) {
   };
 
   return (
-    <div className="min-h-[80vh] flex flex-col justify-center px-4 py-8">
-      <div className="max-w-sm mx-auto w-full">
-        {/* Back link */}
+    <div className="flex min-h-[80vh] flex-col justify-center px-4 py-10">
+      <div className="mx-auto w-full max-w-sm">
         <div className="mb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition-colors py-1"
+            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5C6B63] transition-colors duration-200 hover:text-[#0B4A32]"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Public Tips</span>
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to the site</span>
           </Link>
         </div>
 
-        {/* Login Card */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-[0_4px_20px_rgba(0,0,0,0.04)]">
-          {/* Brand & Title */}
-          <div className="text-center mb-6">
-            <div className="flex justify-center mb-3">
-              <Logo size={46} className="shadow-md rounded-xl" />
+        <div className="rounded-lg border border-[#10201A]/10 bg-white p-6 sm:p-7">
+          <div className="mb-6">
+            <div className="mb-3">
+              <Logo size={32} />
             </div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight">Admin Sign In</h1>
-            <p className="text-xs text-slate-500 mt-1">Manage deals, tracking links, and live click logs</p>
+            <h1 className="text-lg font-semibold text-[#10201A]">Admin sign in</h1>
+            <p className="mt-1 text-[13px] text-[#5C6B63]">
+              Manage deals, tracking links and click logs.
+            </p>
           </div>
 
-          {/* Error notice */}
           {error && (
-            <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2 text-xs text-rose-700 font-medium">
-              <ShieldAlert className="w-4 h-4 shrink-0" />
+            <div className="mb-4 flex items-start gap-2 border-l-2 border-rose-400 pl-3 text-[13px] leading-5 text-rose-700">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-slate-700 font-bold mb-1.5">Username</label>
+              <label className="mb-1.5 block text-[13px] font-semibold text-[#26352E]">
+                Username
+              </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A958F]" />
                 <input
                   type="text"
                   required
                   placeholder="admin"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#008744] focus:bg-white transition-colors"
+                  className="w-full rounded-md border border-[#10201A]/10 bg-[#F8FAF8] py-3 pl-10 pr-3 text-[15px] text-[#10201A] placeholder-[#8A958F] transition-colors duration-200 focus:border-[#0B4A32] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-slate-700 font-bold mb-1.5">Password</label>
+              <label className="mb-1.5 block text-[13px] font-semibold text-[#26352E]">
+                Password
+              </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8A958F]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   autoFocus
-                  placeholder="Enter admin password..."
+                  placeholder="Enter admin password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-11 py-3 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#008744] focus:bg-white transition-colors"
+                  className="w-full rounded-md border border-[#10201A]/10 bg-[#F8FAF8] py-3 pl-10 pr-11 text-[15px] text-[#10201A] placeholder-[#8A958F] transition-colors duration-200 focus:border-[#0B4A32] focus:bg-white focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#8A958F] transition-colors duration-200 hover:text-[#10201A]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
@@ -122,10 +123,10 @@ export default function LoginPage({ onLoginSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-[#008744] hover:bg-[#007038] text-white font-extrabold text-sm py-3.5 px-4 rounded-xl shadow-sm active:scale-95 transition-all mt-2"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-md bg-[#0B4A32] px-4 py-3.5 text-sm font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826] disabled:opacity-60"
             >
-              <span>{loading ? 'Signing in...' : 'Sign In to Dashboard'}</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>{loading ? 'Signing in...' : 'Sign in'}</span>
+              <ArrowRight className="h-4 w-4" />
             </button>
           </form>
         </div>

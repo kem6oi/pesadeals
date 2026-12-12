@@ -1,51 +1,34 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BadgeCheck,
-  BookOpenCheck,
-  ShieldAlert,
-  Sparkles,
-  CheckCircle2,
-  BrainCircuit,
-  PenLine,
-  Store,
-  ClipboardList,
-  Wallet,
-  Users
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { SITE_SETTING_FALLBACKS, fetchSiteSettings } from '../api';
 
 const EARNING_PATHS = [
   {
-    icon: BrainCircuit,
     title: 'AI microtasks',
-    text: 'Train AI models, tag data and review content from your phone.'
+    text: 'Train AI models and review data from your phone.'
   },
   {
-    icon: PenLine,
-    title: 'Freelance & writing',
-    text: 'Turn typing, translation and writing skills into repeat clients.'
+    title: 'Freelance work',
+    text: 'Typing, writing and translation for paying clients.'
   },
   {
-    icon: Store,
-    title: 'Reselling & affiliate',
-    text: 'Promote products on WhatsApp and social media for commission.'
+    title: 'Reselling',
+    text: 'Promote products on WhatsApp and earn commission.'
   },
   {
-    icon: ClipboardList,
     title: 'Paid surveys',
-    text: 'Share opinions with legitimate research panels that pay.'
+    text: 'Share opinions with legitimate research panels.'
   }
 ];
 
-const CHANNEL_BENEFITS = [
-  'Practical online earning ideas that actually pay',
+const CHANNEL_NOTES = [
+  'Practical earning ideas that actually pay',
   'Step-by-step setup for each side hustle',
-  'Honest pay expectations — no inflated promises',
-  'Scam alerts and tips to protect your money',
-  'New verified opportunities shared first on WhatsApp'
+  'Honest pay expectations, not inflated promises',
+  'Scam alerts that protect your money',
+  'New opportunities shared first'
 ];
 
 export default function LandingPage() {
@@ -64,227 +47,132 @@ export default function LandingPage() {
   const whatsappUrl = settings.whatsapp_channel_url;
 
   return (
-    <div className="bg-[#F8FAFC]">
+    <div className="bg-[#F4F5F1] text-[#10201A]">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#00602f] via-[#008744] to-[#00a859] text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-white/10 blur-2xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-28 -left-20 h-72 w-72 rounded-full bg-emerald-300/20 blur-3xl"
-        />
-
-        <div className="relative max-w-2xl mx-auto px-5 pt-10 pb-12 sm:pt-14 sm:pb-16 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-50">
-            <Sparkles className="w-3.5 h-3.5" />
-            Free community for Kenyans
-          </span>
-
-          <h1 className="mt-5 text-[1.85rem] leading-[1.15] sm:text-4xl font-extrabold tracking-tight">
+      <section className="border-b border-[#10201A]/10">
+        <div className="mx-auto max-w-5xl px-5 sm:px-8 pt-12 pb-14 sm:pt-20 sm:pb-20">
+          <h1 className="font-display text-[clamp(2.8rem,8vw,6rem)] leading-[0.98] tracking-[-0.03em] max-w-4xl">
             {settings.landing_heading}
           </h1>
 
-          <p className="mt-4 text-[13px] sm:text-[15px] leading-relaxed text-emerald-50/90 max-w-xl mx-auto">
-            {settings.landing_description}
-          </p>
-
-          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3.5 text-sm font-extrabold text-[#06381f] shadow-lg shadow-black/10 hover:bg-[#1ebe5b] active:scale-95 transition-all"
-              >
-                <WhatsAppIcon className="w-5 h-5" />
-                <span>Join our WhatsApp channel</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-            )}
-
-            <Link
-              to="/deals"
-              className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition-all active:scale-95 ${
-                whatsappUrl
-                  ? 'bg-white/10 border border-white/25 text-white hover:bg-white/20'
-                  : 'bg-white text-[#00602f] hover:bg-emerald-50'
-              }`}
-            >
-              <span>Browse earning tips</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <p className="mt-4 text-[11px] font-medium text-emerald-100/80">
-            100% free • No registration fees • Income depends on your effort
-          </p>
-        </div>
-      </section>
-
-      {/* Trust strip */}
-      <section className="max-w-2xl mx-auto px-4 -mt-6 relative z-10">
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-          {[
-            { icon: BadgeCheck, label: 'Verified opportunities' },
-            { icon: BookOpenCheck, label: 'Step-by-step guides' },
-            { icon: ShieldAlert, label: 'Scam warnings' }
-          ].map(({ icon: Icon, label }) => (
-            <div
-              key={label}
-              className="rounded-2xl border border-slate-200 bg-white px-2 py-3 text-center shadow-sm"
-            >
-              <Icon className="mx-auto mb-1.5 h-5 w-5 text-[#008744]" />
-              <p className="text-[10px] sm:text-[11px] font-bold leading-tight text-slate-700">
-                {label}
+          <div className="mt-9 grid gap-10 md:grid-cols-12 md:gap-12 md:items-start">
+            <div className="md:col-span-6">
+              <p className="text-[15px] leading-7 text-[#44534B] max-w-md">
+                {settings.landing_description}
               </p>
-            </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Earning paths */}
-      <section className="max-w-2xl mx-auto px-4 pt-8">
-        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
-          Ways we help you earn online
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Start with the path that matches your phone, skills and free time.
-        </p>
-
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {EARNING_PATHS.map(({ icon: Icon, title, text }) => (
-            <div
-              key={title}
-              className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-            >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#008744]/10">
-                <Icon className="h-4 w-4 text-[#008744]" />
-              </div>
-              <h3 className="mt-3 text-sm font-bold text-slate-900">{title}</h3>
-              <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* What you get */}
-      <section className="max-w-2xl mx-auto px-4 pt-9">
-        <div className="rounded-3xl border border-emerald-200 bg-emerald-50/70 p-5 sm:p-6">
-          <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
-            What you get in the channel
-          </h2>
-          <p className="mt-1 text-xs text-emerald-900/70">
-            One free WhatsApp channel. No spam, no paywalls.
-          </p>
-
-          <ul className="mt-4 space-y-2.5">
-            {CHANNEL_BENEFITS.map((benefit) => (
-              <li key={benefit} className="flex items-start gap-2.5 text-xs text-slate-700">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#008744]" />
-                <span className="leading-relaxed">{benefit}</span>
-              </li>
-            ))}
-          </ul>
-
-          {whatsappUrl && (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-extrabold text-[#06381f] shadow-sm hover:bg-[#1ebe5b] active:scale-95 transition-all"
-            >
-              <WhatsAppIcon className="w-5 h-5" />
-              Join the free channel
-            </a>
-          )}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="max-w-2xl mx-auto px-4 pt-9">
-        <h2 className="text-lg font-extrabold tracking-tight text-slate-900">
-          How it works
-        </h2>
-        <div className="mt-4 space-y-3">
-          {[
-            {
-              icon: Users,
-              title: 'Join the WhatsApp channel',
-              text: 'Tap the button and follow the channel — it is completely free.'
-            },
-            {
-              icon: BookOpenCheck,
-              title: 'Pick a way to earn',
-              text: 'Read the honest breakdown of pay, requirements and effort.'
-            },
-            {
-              icon: Wallet,
-              title: 'Follow the setup steps',
-              text: 'Use the guide to sign up safely and start with your first task.'
-            }
-          ].map(({ icon: Icon, title, text }, index) => (
-            <div
-              key={title}
-              className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-            >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#008744] text-xs font-black text-white">
-                {index + 1}
-              </div>
-              <div className="min-w-0">
-                <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
-                  <Icon className="h-4 w-4 text-[#008744]" />
-                  {title}
-                </h3>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">{text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Final CTA */}
-      <section className="max-w-2xl mx-auto px-4 py-10">
-        <div className="relative overflow-hidden rounded-3xl bg-slate-900 p-6 text-center text-white shadow-lg">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-16 left-1/2 h-40 w-40 -translate-x-1/2 rounded-full bg-[#008744]/40 blur-3xl"
-          />
-          <div className="relative">
-            <h2 className="text-xl font-extrabold tracking-tight">
-              Ready to start earning online?
-            </h2>
-            <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-slate-300">
-              Join other Kenyans getting practical earning tips every week — free on WhatsApp.
-            </p>
-
-            <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
               {whatsappUrl && (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-extrabold text-[#06381f] hover:bg-[#1ebe5b] active:scale-95 transition-all"
+                  className="mt-7 inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-5 py-3 text-sm font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4F5F1]"
                 >
-                  <WhatsAppIcon className="w-5 h-5" />
-                  Join WhatsApp channel
+                  <WhatsAppIcon className="h-4 w-4" />
+                  Join the WhatsApp channel
+                  <ArrowUpRight className="h-4 w-4" />
                 </a>
               )}
-              <Link
-                to="/deals"
-                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10 transition-all"
-              >
-                Explore earning tips
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+
+              <p className="mt-4 text-[13px] text-[#5C6B63]">
+                Free to join. No fees. No income promises.
+              </p>
             </div>
 
-            <p className="mt-4 text-[10px] leading-relaxed text-slate-400">
-              PesaDeals is an independent educational community. We are not affiliated with any
-              platform we mention, we never charge for access, and we do not guarantee income.
+            <div className="md:col-span-6">
+              <p className="mb-3 text-[13px] text-[#5C6B63]">Where people usually start</p>
+              <ul className="border-t border-[#10201A]/15">
+                {EARNING_PATHS.map((path) => (
+                  <li key={path.title}>
+                    <Link
+                      to="/deals"
+                      className="group flex items-center justify-between gap-4 border-b border-[#10201A]/15 py-3.5"
+                    >
+                      <span>
+                        <span className="block text-[15px] font-semibold text-[#10201A] group-hover:text-[#0B4A32] transition-colors duration-200">
+                          {path.title}
+                        </span>
+                        <span className="mt-0.5 block text-[13px] leading-5 text-[#5C6B63]">
+                          {path.text}
+                        </span>
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-[#5C6B63] transition-colors duration-200 group-hover:text-[#0B4A32]" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* What the channel covers */}
+      <section className="mx-auto max-w-5xl px-5 sm:px-8 py-14 sm:py-20">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-12">
+          <div className="md:col-span-4">
+            <h2 className="font-display text-3xl leading-tight tracking-[-0.02em] sm:text-4xl">
+              What you get on WhatsApp
+            </h2>
+            <p className="mt-3 max-w-xs text-[15px] leading-7 text-[#5C6B63]">
+              One free channel. Clear guidance, no noise.
             </p>
           </div>
+
+          <div className="md:col-span-8">
+            <ul className="border-y border-[#10201A]/10">
+              {CHANNEL_NOTES.map((note) => (
+                <li
+                  key={note}
+                  className="border-b border-[#10201A]/10 py-4 text-[15px] leading-7 text-[#26352E] last:border-b-0"
+                >
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Closing CTA */}
+      <section className="bg-[#0B4A32] text-[#F4F5F1]">
+        <div className="mx-auto grid max-w-5xl gap-8 px-5 py-14 sm:px-8 sm:py-20 md:grid-cols-12 md:items-end md:gap-12">
+          <div className="md:col-span-7">
+            <h2 className="font-display text-3xl leading-[1.05] tracking-[-0.02em] sm:text-5xl">
+              One free channel. New ways to earn, every week.
+            </h2>
+          </div>
+
+          <div className="md:col-span-5">
+            <p className="text-[15px] leading-7 text-[#D9E4DD]">
+              Join other Kenyans getting practical guides, honest pay expectations and
+              scam alerts on WhatsApp.
+            </p>
+
+            {whatsappUrl && (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#F4F5F1] px-5 py-3 text-sm font-semibold text-[#0B4A32] transition-colors duration-200 hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F5F1] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B4A32]"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+                Join the channel
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* About */}
+      <section className="mx-auto max-w-5xl px-5 sm:px-8 py-14 sm:py-16">
+        <div className="grid gap-4 md:grid-cols-12 md:gap-12">
+          <p className="text-[13px] text-[#5C6B63] md:col-span-3">About PesaDeals</p>
+          <p className="max-w-2xl text-[15px] leading-7 text-[#26352E] md:col-span-9">
+            PesaDeals is an independent guide for Kenyans who want to earn online. We
+            explain the work, the pay and the risks before you sign up anywhere. We do not
+            sell courses or promise income.
+          </p>
         </div>
       </section>
     </div>

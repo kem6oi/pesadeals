@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, ExternalLink, CheckCircle2, ShieldAlert, Zap, Share2, Info } from 'lucide-react';
+import { ArrowLeft, ExternalLink, CheckCircle2, ShieldAlert, Share2, Info } from 'lucide-react';
 import { fetchDealBySlug, trackAndOpenDeal } from '../api';
 
 export default function DealDetailPage() {
@@ -29,32 +29,32 @@ export default function DealDetailPage() {
     if (!deal) return;
     const shareUrl = `https://pesadeals.duckdns.org/r/${deal.slug}?utm_source=whatsapp_share`;
     const text = encodeURIComponent(
-      `Check out this Kenyan hustle tip: "${deal.title}" (Estimated ${deal.payout_range} via ${deal.payment_method}). Guide here: ${shareUrl}`
+      `Check out this tip: "${deal.title}". Guide here: ${shareUrl}`
     );
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
 
   if (loading) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-8">
-        <div className="h-6 w-24 bg-slate-200 rounded animate-pulse mb-6" />
-        <div className="h-48 bg-white rounded-2xl animate-pulse border border-slate-200 mb-4" />
-        <div className="h-64 bg-white rounded-2xl animate-pulse border border-slate-200" />
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        <div className="mb-6 h-5 w-24 animate-pulse rounded bg-[#10201A]/10" />
+        <div className="mb-4 h-48 animate-pulse rounded-lg border border-[#10201A]/10 bg-white" />
+        <div className="h-64 animate-pulse rounded-lg border border-[#10201A]/10 bg-white" />
       </div>
     );
   }
 
   if (!deal) {
     return (
-      <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-        <h1 className="text-lg font-bold text-slate-900 mb-2">Tip Not Found</h1>
-        <p className="text-xs text-slate-500 mb-6">This guide may have been updated or moved.</p>
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+        <h1 className="mb-2 text-xl font-semibold text-[#10201A]">Tip not found</h1>
+        <p className="mb-6 text-[13px] text-[#5C6B63]">This guide may have been updated or moved.</p>
         <Link
-          to="/"
-          className="inline-flex items-center gap-2 bg-[#008744] hover:bg-[#007038] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all"
+          to="/deals"
+          className="inline-flex items-center gap-2 rounded-md bg-[#0B4A32] px-4 py-2.5 text-[13px] font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826]"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Tips</span>
+          <ArrowLeft className="h-4 w-4" />
+          <span>Back to earning tips</span>
         </Link>
       </div>
     );
@@ -63,159 +63,132 @@ export default function DealDetailPage() {
   const platformName = deal.title.split('—')[0].trim();
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-4 sm:py-6">
-      {/* Back Navigation Bar */}
-      <div className="flex items-center justify-between gap-2 mb-4">
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:py-8">
+      <div className="mb-5 flex items-center justify-between gap-2">
         <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-slate-300 px-3 py-1.5 rounded-xl shadow-sm transition-colors"
+          to="/deals"
+          className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#5C6B63] transition-colors duration-200 hover:text-[#0B4A32]"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>All Tips</span>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Earning tips</span>
         </Link>
 
         <button
           onClick={handleWhatsAppShare}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 px-3 py-1.5 rounded-xl transition-colors"
-          title="Share tip on WhatsApp"
+          className="inline-flex items-center gap-1.5 rounded-md border border-[#10201A]/10 bg-white px-3 py-1.5 text-[13px] font-semibold text-[#44534B] transition-colors duration-200 hover:text-[#0B4A32]"
+          title="Share on WhatsApp"
         >
-          <Share2 className="w-3.5 h-3.5 text-[#008744]" />
-          <span>Share Tip</span>
+          <Share2 className="h-3.5 w-3.5" />
+          <span>Share</span>
         </button>
       </div>
 
-      {/* Main Deal Card */}
-      <article className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-[0_2px_8px_rgba(0,0,0,0.04)] mb-5">
-        {/* Header Meta */}
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 px-2 py-0.5 rounded">
-            {deal.category}
-          </span>
+      <article className="rounded-lg border border-[#10201A]/10 bg-white p-5 sm:p-7">
+        <div className="mb-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[13px]">
+          <span className="capitalize text-[#5C6B63]">{deal.category}</span>
           {deal.badge && (
-            <span className="text-[11px] font-bold text-[#008744] bg-[#008744]/10 border border-[#008744]/20 px-2.5 py-0.5 rounded-full">
-              {deal.badge}
-            </span>
+            <span className="font-semibold text-[#0B4A32]">{deal.badge}</span>
           )}
         </div>
 
-        <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight mb-2">
+        <h1 className="font-display text-3xl leading-[1.05] tracking-[-0.02em] text-[#10201A] sm:text-4xl">
           {deal.title}
         </h1>
 
-        {/* Non-Affiliation Box */}
-        <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-xl flex items-start gap-2 mb-4 text-[11px] text-amber-950">
-          <Info className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+        <div className="mt-4 flex items-start gap-2 border-l-2 border-[#B7791F] pl-3 text-[13px] leading-6 text-[#6B4E16]">
+          <Info className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            <strong>Disclaimer:</strong> We are not affiliated with {platformName} or its owners. We only share independent tips and guides on how Kenyans can use it.
+            We are not affiliated with {platformName} or its owners. This is an independent
+            educational guide.
           </span>
         </div>
 
-        <p className="text-sm text-slate-600 leading-relaxed mb-5">
-          {deal.summary}
-        </p>
+        <p className="mt-5 text-[15px] leading-7 text-[#44534B]">{deal.summary}</p>
 
-        {/* Highlight Stats Box */}
-        <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-100 mb-6">
+        <div className="mt-5 grid grid-cols-2 gap-6 border-y border-[#10201A]/10 py-4">
           <div>
-            <span className="text-xs text-slate-500 font-semibold block mb-0.5">Reported Earnings</span>
-            <span className="text-sm sm:text-base font-black text-slate-900 tabular-nums">
+            <span className="mb-1 block text-[13px] text-[#5C6B63]">Reported earnings</span>
+            <span className="text-[15px] font-semibold tabular-nums text-[#10201A]">
               {deal.payout_range}
             </span>
           </div>
           <div>
-            <span className="text-xs text-slate-500 font-semibold block mb-0.5">Payout Method</span>
-            <span className="text-sm sm:text-base font-black text-[#008744] flex items-center gap-1">
-              <Zap className="w-4 h-4 shrink-0" />
-              <span>{deal.payment_method}</span>
+            <span className="mb-1 block text-[13px] text-[#5C6B63]">Payout method</span>
+            <span className="text-[15px] font-semibold text-[#0B4A32]">
+              {deal.payment_method}
             </span>
           </div>
         </div>
 
-        {/* Detailed Description */}
         {deal.description && (
-          <div className="mb-6">
-            <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-              Full Guide & Tips
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50/50 p-4 rounded-xl border border-slate-100">
-              {deal.description}
-            </p>
-          </div>
+          <section className="mt-6">
+            <h2 className="mb-2 text-[13px] font-semibold text-[#5C6B63]">Full guide</h2>
+            <p className="text-[15px] leading-7 text-[#26352E]">{deal.description}</p>
+          </section>
         )}
 
-        {/* Requirements */}
         {deal.requirements && deal.requirements.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-              Requirements
-            </h2>
-            <div className="space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <section className="mt-6">
+            <h2 className="mb-2 text-[13px] font-semibold text-[#5C6B63]">Requirements</h2>
+            <div className="space-y-2">
               {deal.requirements.map((req, i) => (
-                <div key={i} className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700">
-                  <CheckCircle2 className="w-4 h-4 text-[#008744] shrink-0" />
+                <div key={i} className="flex items-start gap-2.5 text-[15px] leading-7 text-[#26352E]">
+                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#0B4A32]" />
                   <span>{req}</span>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Step-by-Step Instructions */}
         {deal.steps && deal.steps.length > 0 && (
-          <div className="mb-6">
-            <h2 className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-2">
-              How to Get Started
-            </h2>
-            <ol className="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <section className="mt-6">
+            <h2 className="mb-2 text-[13px] font-semibold text-[#5C6B63]">How to get started</h2>
+            <ol className="space-y-2">
               {deal.steps.map((step, i) => (
-                <li key={i} className="flex items-start gap-3 text-xs sm:text-sm text-slate-700">
-                  <span className="w-6 h-6 rounded-full bg-[#008744] text-white font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                <li key={i} className="flex items-start gap-3 text-[15px] leading-7 text-[#26352E]">
+                  <span className="w-4 shrink-0 text-[13px] font-semibold tabular-nums text-[#8A958F]">
                     {i + 1}
                   </span>
-                  <span className="pt-0.5 leading-snug">{step}</span>
+                  <span>{step}</span>
                 </li>
               ))}
             </ol>
-          </div>
+          </section>
         )}
 
-        {/* Security Box */}
-        <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl flex items-start gap-2.5 mb-6">
-          <ShieldAlert className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-          <p className="text-xs text-amber-900 leading-normal font-medium">
-            <strong>Security Notice:</strong> All tips and opportunities we share are free to explore. Never send money or pay registration fees for online work.
+        <div className="mt-6 flex items-start gap-2.5 border-l-2 border-[#B7791F] pl-3 text-[13px] leading-6 text-[#6B4E16]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            All tips are free to explore. Never send money or pay registration fees for online
+            work.
           </p>
         </div>
 
-        {/* Primary CTA Button */}
-        <div className="pt-2 flex flex-col gap-2">
+        <div className="mt-6">
           <button
             onClick={handleClaim}
-            className="w-full flex items-center justify-center gap-2 bg-[#008744] hover:bg-[#007038] text-white font-extrabold text-sm sm:text-base py-3.5 px-6 rounded-xl shadow-md transition-all active:scale-95"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-[#0B4A32] px-6 py-3.5 text-sm font-semibold text-[#F4F5F1] transition-colors duration-200 hover:bg-[#083826]"
           >
-            <span>Visit {platformName} (External Website)</span>
-            <ExternalLink className="w-4 h-4" />
+            <span>Visit {platformName}</span>
+            <ExternalLink className="h-4 w-4" />
           </button>
-          <p className="text-[11px] text-center text-slate-400">
-            Opens external third-party website in a new window.
+          <p className="mt-2 text-center text-[13px] text-[#5C6B63]">
+            Opens the external website in a new window.
           </p>
         </div>
       </article>
 
-      {/* Explore More Tips Card (Option 2 Funnel Bridge) */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm text-center mb-8">
-        <h3 className="text-sm font-extrabold text-slate-900 mb-1">
-          Want to see more ways to earn online in Kenya?
-        </h3>
-        <p className="text-xs text-slate-500 mb-4 max-w-md mx-auto leading-relaxed">
-          Browse our full directory of AI training tasks, social chat platforms, mobile credit options, and daily promos.
+      <div className="mt-8 border-t border-[#10201A]/10 pt-6">
+        <p className="text-[15px] leading-7 text-[#26352E]">
+          Want more ways to earn online in Kenya? Browse the full directory of tips.
         </p>
         <Link
-          to="/"
-          className="inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-sm active:scale-95 transition-all"
+          to="/deals"
+          className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#0B4A32] underline underline-offset-4"
         >
-          <span>Explore All Tips & Platforms</span>
-          <ArrowLeft className="w-3.5 h-3.5 rotate-180" />
+          Explore all earning tips
+          <ArrowLeft className="h-3.5 w-3.5 rotate-180" />
         </Link>
       </div>
     </div>
